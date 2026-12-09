@@ -7,7 +7,7 @@ browser; nothing you draw is sent anywhere.
 
 **Try it: [fontsketch.vercel.app](https://fontsketch.vercel.app)**
 
-![Drawing a g and then an R: the page recognises each letter and the closest fonts re-sort as you draw](docs/demo.gif)
+![Drawing a g and then an R: the page recognises each letter and the closest fonts re-sort as you draw](docs/demo.webp)
 
 ## How it works
 
