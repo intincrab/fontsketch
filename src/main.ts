@@ -33,6 +33,7 @@ const CSS_FALLBACK: Record<Category, string> = {
 const SAMPLE = 'Sphinx of black quartz, judge my vow';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 // ---- state -----------------------------------------------------------------
 
@@ -209,10 +210,14 @@ function makeCard(font: number): HTMLLIElement {
     try {
       await navigator.clipboard.writeText(cssSnippet(f));
       copy.textContent = 'Copied';
+      copy.classList.add('done');
     } catch {
       copy.textContent = 'Copy failed';
     }
-    setTimeout(() => (copy.textContent = 'Copy CSS'), 1400);
+    setTimeout(() => {
+      copy.textContent = 'Copy CSS';
+      copy.classList.remove('done');
+    }, 1400);
   });
   actions.append(link, copy);
 
@@ -224,10 +229,55 @@ function makeCard(font: number): HTMLLIElement {
   return li;
 }
 
+/** Where each card on screen is now, so a re-sort can glide from there. */
+function measure(): Map<HTMLElement, DOMRect> {
+  const rects = new Map<HTMLElement, DOMRect>();
+  if (reduceMotion.matches) return rects;
+  for (const li of $('grid').children) rects.set(li as HTMLElement, li.getBoundingClientRect());
+  return rects;
+}
+
+function glide(before: Map<HTMLElement, DOMRect>, items: HTMLElement[]) {
+  if (reduceMotion.matches) return;
+  const duration = pad.drawing ? 180 : 320;
+  const bottom = innerHeight + 200;
+  let entering = 0;
+  for (const li of items) {
+    const now = li.getBoundingClientRect();
+    if (now.top > bottom) continue; // off screen: nothing to see
+    const was = before.get(li);
+    for (const a of li.getAnimations()) if (a.id === 'glide') a.cancel();
+    let anim: Animation;
+    if (was) {
+      const dx = was.left - now.left;
+      const dy = was.top - now.top;
+      const sx = was.width / now.width;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sx - 1) < 0.01) continue;
+      anim = li.animate(
+        [
+          { transformOrigin: 'top left', transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${was.height / now.height})` },
+          { transformOrigin: 'top left', transform: 'none' },
+        ],
+        { duration, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+      );
+    } else {
+      anim = li.animate(
+        [
+          { opacity: 0, transform: 'translateY(14px)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 360, delay: Math.min(entering++, 12) * 35, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'backwards' },
+      );
+    }
+    anim.id = 'glide';
+  }
+}
+
 function showResults(matches: Match[], total: number, complete: boolean, query: number[] | null, ms: number) {
   const fonts = index!.fonts;
   const used = drawn().map(([c]) => c);
   const specimenText = used.length ? used.join('') : 'Ag';
+  const before = measure();
 
   const items = matches.map((m, i) => {
     let li = cards.get(m.font);
@@ -235,7 +285,9 @@ function showResults(matches: Match[], total: number, complete: boolean, query: 
       li = makeCard(m.font);
       cards.set(m.font, li);
     }
-    li.querySelector('.rank')!.textContent = String(i + 1);
+    const best = i === 0 && used.length > 0;
+    li.classList.toggle('best', best);
+    li.querySelector('.rank')!.textContent = best ? 'Best match' : String(i + 1);
     const specimen = li.querySelector<HTMLElement>('.specimen')!;
     if (specimen.textContent !== specimenText) specimen.textContent = specimenText;
     specimen.dataset.len = String(Math.min(specimenText.length, 3));
@@ -256,6 +308,7 @@ function showResults(matches: Match[], total: number, complete: boolean, query: 
     return li;
   });
   $('grid').replaceChildren(...items);
+  glide(before, items);
 
   $('more').hidden = complete;
 
@@ -282,7 +335,11 @@ function selectLetter(char: string) {
   if (!index || !index.chars.includes(char)) return;
   active = char;
   pad.set(letters.get(char)?.strokes ?? []);
-  $('pad-letter').textContent = char;
+  const padLetter = $('pad-letter');
+  padLetter.textContent = char;
+  padLetter.classList.remove('swap');
+  void padLetter.offsetWidth; // restart the animation
+  padLetter.classList.add('swap');
   $('hint-letter').textContent = char;
   syncLetterUi();
   search();

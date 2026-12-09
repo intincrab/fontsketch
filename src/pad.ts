@@ -25,6 +25,11 @@ export class Pad {
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.render());
   }
 
+  /** True while a stroke is in progress. */
+  get drawing(): boolean {
+    return this.current !== null;
+  }
+
   /** Strokes including the one being drawn. */
   get all(): Stroke[] {
     return this.current ? [...this.strokes, this.current] : this.strokes;
