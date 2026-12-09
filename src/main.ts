@@ -30,19 +30,7 @@ const CSS_FALLBACK: Record<Category, string> = {
   handwriting: 'cursive',
   monospace: 'monospace',
 };
-// Every lowercase letter and figure, so a match can be checked against memory.
-const SAMPLE = 'abcdefghijklm nopqrstuvwxyz 0123456789';
-const WEIGHT_NAME: Record<number, string> = {
-  100: 'thin',
-  200: 'extra light',
-  300: 'light',
-  400: 'regular',
-  500: 'medium',
-  600: 'semibold',
-  700: 'bold',
-  800: 'extra bold',
-  900: 'black',
-};
+const SAMPLE = 'Sphinx of black quartz, judge my vow';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -195,7 +183,7 @@ function makeCard(font: number): HTMLLIElement {
 
   const meta = document.createElement('p');
   meta.className = 'meta';
-  meta.textContent = `${CATEGORY_LABEL[f.category]}, ${WEIGHT_NAME[f.weight] ?? f.weight}`;
+  meta.textContent = `${CATEGORY_LABEL[f.category]} · ${f.weight}`;
   const similar = document.createElement('span');
   similar.className = 'similar';
   similar.hidden = true;
@@ -212,7 +200,7 @@ function makeCard(font: number): HTMLLIElement {
   link.href = `https://fonts.google.com/specimen/${f.family.replace(/ /g, '+')}`;
   link.target = '_blank';
   link.rel = 'noopener';
-  link.textContent = 'Google Fonts';
+  link.textContent = 'Google Fonts ↗';
   link.setAttribute('aria-label', `${f.family} on Google Fonts`);
   const copy = document.createElement('button');
   copy.type = 'button';
@@ -327,7 +315,7 @@ function showResults(matches: Match[], total: number, complete: boolean, query: 
   // On narrow screens the results sit below the pad, so name the best one here.
   const peek = $('peek');
   peek.hidden = !used.length || !matches.length;
-  if (matches.length) peek.textContent = `Best match: ${fonts[matches[0].font].family}`;
+  if (matches.length) peek.textContent = `Best match: ${fonts[matches[0].font].family} · see all ↓`;
 
   const title = $('results-title');
   const sub = $('results-sub');
