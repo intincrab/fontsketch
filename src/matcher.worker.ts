@@ -55,9 +55,9 @@ let popularityBias: Float32Array;
 
 const ready = (async () => {
   const [module, idx, refBytes] = await Promise.all([
-    WebAssembly.instantiateStreaming(fetch(`${base}matcher.wasm`)),
-    fetch(`${base}data/fonts.json`).then((r) => r.json() as Promise<FontIndex>),
-    fetch(`${base}data/refs.bin`).then((r) => {
+    WebAssembly.instantiateStreaming(fetch(`${base}matcher.wasm?v=${__DATA_VERSION__}`)),
+    fetch(`${base}data/fonts.json?v=${__DATA_VERSION__}`).then((r) => r.json() as Promise<FontIndex>),
+    fetch(`${base}data/refs.bin?v=${__DATA_VERSION__}`).then((r) => {
       if (!r.ok) throw new Error(`reference letters: ${r.status}`);
       return r.arrayBuffer();
     }),
@@ -91,7 +91,7 @@ function loadChar(char: string): Promise<Uint8Array> {
   if (!p) {
     const slot = index.chars.indexOf(char);
     const hex = char.codePointAt(0)!.toString(16).padStart(4, '0');
-    p = fetch(`${base}data/u${hex}.bin`)
+    p = fetch(`${base}data/u${hex}.bin?v=${__DATA_VERSION__}`)
       .then((r) => {
         if (!r.ok) throw new Error(`glyph data for "${char}": ${r.status}`);
         return r.arrayBuffer();
