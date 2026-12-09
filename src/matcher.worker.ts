@@ -2,7 +2,17 @@
 // Runs the Rust/WebAssembly matcher off the main thread. Each letter's data
 // file is fetched the first time that letter is drawn, copied into wasm
 // memory, and scored there on every change to its drawing.
-import type { Category, FontIndex, LetterQuery, Match, SearchRequest, WeightBucket, WorkerMessage } from './types';
+import { detect, loadRefs, type Refs } from './detect-core';
+import type {
+  Category,
+  DetectRequest,
+  FontIndex,
+  LetterQuery,
+  Match,
+  SearchRequest,
+  WeightBucket,
+  WorkerMessage,
+} from './types';
 
 interface MatcherExports {
   memory: WebAssembly.Memory;
@@ -19,6 +29,7 @@ const post = (m: WorkerMessage) => self.postMessage(m);
 
 let wasm: MatcherExports;
 let index: FontIndex;
+let refs: Refs;
 let outPtr = 0;
 let queryOutPtr = 0;
 let points = 96;
@@ -43,12 +54,17 @@ function groupKey(family: string): string {
 let popularityBias: Float32Array;
 
 const ready = (async () => {
-  const [module, idx] = await Promise.all([
+  const [module, idx, refBytes] = await Promise.all([
     WebAssembly.instantiateStreaming(fetch(`${base}matcher.wasm`)),
     fetch(`${base}data/fonts.json`).then((r) => r.json() as Promise<FontIndex>),
+    fetch(`${base}data/refs.bin`).then((r) => {
+      if (!r.ok) throw new Error(`reference letters: ${r.status}`);
+      return r.arrayBuffer();
+    }),
   ]);
   wasm = module.instance.exports as unknown as MatcherExports;
   index = idx;
+  refs = loadRefs(wasm, new Uint8Array(refBytes));
   points = wasm.points_per_glyph();
   outPtr = wasm.alloc_bytes(index.fonts.length * 4);
   queryOutPtr = wasm.alloc_bytes(points * 2 * 4);
@@ -208,9 +224,14 @@ async function pump() {
   running = false;
 }
 
-self.onmessage = (e: MessageEvent<SearchRequest>) => {
+self.onmessage = async (e: MessageEvent<SearchRequest | DetectRequest>) => {
   if (e.data.type === 'search') {
     waiting = e.data;
     void pump();
+  } else if (e.data.type === 'detect') {
+    const { id, strokes } = e.data;
+    await ready;
+    const guesses = detect(wasm, refs, index.chars, strokes).slice(0, 6);
+    post({ type: 'guesses', id, guesses });
   }
 };

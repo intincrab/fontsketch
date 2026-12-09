@@ -8,9 +8,11 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "fonts": "node scripts/fetch-fonts.mjs",
-    "data": "scripts/rust.sh cargo run --release -p fontsketch-prep -- /work/fonts-cache /work/public/data",
+    "data": "scripts/rust.sh cargo run --release -p fontsketch-prep -- /work/fonts-cache /work/public/data && node scripts/build-refs.mjs",
+    "refs": "node scripts/build-refs.mjs",
     "wasm": "scripts/build-wasm.sh",
-    "test:rust": "scripts/rust.sh cargo test --release"
+    "test:rust": "scripts/rust.sh cargo test --release",
+    "test:detect": "node scripts/test-detect.mjs"
   },
   "dependencies": {
     "perfect-freehand": "^1.2.3"

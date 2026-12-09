@@ -22,17 +22,19 @@
 
         <div class="pad-wrap">
           <canvas id="pad"></canvas>
-          <span class="pad-letter" id="pad-letter" aria-hidden="true">g</span>
-          <p class="pad-hint" id="pad-hint">Draw a <b id="hint-letter">g</b> here</p>
+          <span class="pad-letter" id="pad-letter" aria-hidden="true"></span>
+          <p class="pad-hint" id="pad-hint">Draw any letter here</p>
         </div>
+        <p class="guess" id="guess" aria-live="polite" hidden></p>
 
         <div class="tools">
+          <button type="button" id="next" disabled>Next letter</button>
           <button type="button" id="undo">Undo</button>
           <button type="button" id="clear">Clear letter</button>
           <button type="button" id="reset">Start over</button>
         </div>
         <a class="peek" id="peek" href="#results-title" hidden></a>
-        <p class="keys">Type a letter to switch to it · <kbd>⌘Z</kbd> undo · <kbd>Esc</kbd> clear</p>
+        <p class="keys">Type a letter to name your drawing · <kbd>⌘Z</kbd> undo · <kbd>Esc</kbd> clear</p>
 
         <div class="filters">
           <div class="seg" id="category" role="radiogroup" aria-label="Style"></div>

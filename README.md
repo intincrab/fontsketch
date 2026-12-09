@@ -1,7 +1,8 @@
 # Fontsketch
 
 Draw a letter the way you remember it and find the Google Font with that shape.
-Draw more letters (say a `g` and an `R`) to narrow it down. Matching runs in your
+You don't have to say which letter it is: the page recognises it, and you can
+correct it with one tap. Draw more letters (say a `g` and an `R`) to narrow it down. Matching runs in your
 browser; nothing you draw is sent anywhere.
 
 ## How it works
@@ -25,6 +26,15 @@ browser; nothing you draw is sent anywhere.
    2% favours widely used families, and variants of one design (Playwrite's
    countries, "Infant", "SC", numbered sizes) collapse into one card.
 
+5. **Recognising the letter.** `scripts/build-refs.mjs` cuts a reference set out
+   of the glyph data: all 63 characters in 50 widely used fonts spread across
+   sans, serif, script, display and mono (`public/data/refs.bin`, 594 KB). When
+   the pen lifts, the drawing is scored against each character's references with
+   the same wasm matcher, and a character's score is the mean of its three
+   closest fonts (`src/detect-core.ts`, about 60 ms). The best guess becomes the
+   letter; the next three are offered as corrections. Picking a letter or typing
+   one names the drawing outright.
+
 `rust/core` holds the shared code, so the accuracy test measures exactly what
 the browser runs.
 
@@ -43,6 +53,19 @@ the method reliably sorts structure (one- vs two-story `g`, straight vs curved
 `R` leg, `&` styles); drawing a second letter helps more than drawing carefully.
 It ignores stroke weight (use the weight filter) and fine serif detail.
 
+Letter recognition is tested the same way by `npm run test:detect`: glyphs of 40
+fonts outside the reference set, as drawn and roughened, against all 63
+characters (2,520 drawings).
+
+|           | right first | first, counting look-alikes | in top 3 (the guess or a correction) |
+| --------- | ----------- | --------------------------- | ------------------------------------ |
+| clean     | 76%         | 87%                         | 92%                                  |
+| roughened | 71%         | 85%                         | 91%                                  |
+
+Look-alikes are shapes no drawing can separate once size is removed (`o O 0`,
+`c C`, `s S`, `l I 1` …). The commonest real mistakes are `g`/`9`, `t`/`f`,
+`B`/`8` and `j`/`J`.
+
 ## Running it
 
 Rust runs in Docker (`scripts/rust.sh`), so no local toolchain is needed.
@@ -55,6 +78,7 @@ npm run wasm    # build public/matcher.wasm
 npm run dev     # http://localhost:5173
 npm run build   # static site in dist/ (~20 MB, mostly glyph data)
 npm run test:rust
+npm run test:detect   # letter recognition accuracy (~5 min)
 ```
 
 `public/data` and `public/matcher.wasm` are committed, so `npm run dev` and
@@ -70,7 +94,9 @@ rust/prep                 render, skeletonise, write data, accuracy test
 rust/wasm                 extern "C" exports for the worker
 src/pad.ts                drawing canvas (perfect-freehand)
 src/matcher.worker.ts     loads data on demand, scores, ranks, groups
-src/main.ts               letters, filters, results
+scripts/build-refs.mjs    reference set for letter recognition
+src/detect-core.ts        letter recognition (worker and test)
+src/main.ts               letters, recognition, filters, results
 ```
 
 Fonts are licensed by their authors under the SIL Open Font License or Apache

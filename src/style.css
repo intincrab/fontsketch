@@ -273,6 +273,57 @@ button {
   color: var(--ink);
 }
 
+.guess {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: -4px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.guess[hidden] {
+  display: none;
+}
+
+.guess b {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ink);
+}
+
+/* The alternatives are single characters, set in the serif so l, I and 1 differ. */
+.guess button {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  background: var(--surface);
+  font-family: var(--serif);
+  font-size: 20px;
+  line-height: 1;
+  transition:
+    border-color 120ms ease,
+    transform 120ms ease;
+}
+
+.guess button:hover {
+  border-color: var(--faint);
+}
+
+.guess button:active {
+  transform: scale(0.92);
+}
+
+.tools button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .tools {
   display: flex;
   gap: 8px;

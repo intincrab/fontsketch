@@ -38,6 +38,14 @@ export interface SearchRequest {
   limit: number;
 }
 
+/** Asks which character a drawing is. */
+export interface DetectRequest {
+  type: 'detect';
+  id: number;
+  /** x, y pairs in canvas units with a NaN pair between strokes. */
+  strokes: Float32Array;
+}
+
 export interface Match {
   font: number;
   /** Combined distance relative to a typical font (lower = closer). */
@@ -51,6 +59,7 @@ export interface Match {
 export type WorkerMessage =
   | { type: 'ready'; index: FontIndex }
   | { type: 'error'; message: string }
+  | { type: 'guesses'; id: number; guesses: { char: string; score: number }[] }
   | {
       type: 'results';
       id: number;

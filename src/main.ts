@@ -1,5 +1,5 @@
 import { Pad, packStrokes, type Stroke } from './pad';
-import type { Category, FontIndex, FontInfo, Match, SearchRequest, WeightBucket, WorkerMessage } from './types';
+import type { Category, DetectRequest, FontIndex, FontInfo, Match, SearchRequest, WeightBucket, WorkerMessage } from './types';
 
 const PAGE = 48;
 const CATEGORIES: [Category | 'all', string][] = [
@@ -44,7 +44,14 @@ interface Letter {
 
 let index: FontIndex | null = null;
 const letters = new Map<string, Letter>(); // in the order they were first drawn
-let active = 'g';
+/** The letter on the pad; '' while its drawing has not been recognised yet. */
+let active = '';
+/** True while the letter on the pad is the page's guess, not the visitor's choice. */
+let auto = true;
+/** Every change to a drawing gets a new number, so the worker never reuses old scores. */
+let versionSeq = 0;
+let detectId = 0;
+let detectFor: { key: string; version: number } | null = null;
 let category: Category | 'all' = 'all';
 let weight: WeightBucket | 'all' = 'all';
 let limit = PAGE;
@@ -55,7 +62,7 @@ const worker = new Worker(new URL('./matcher.worker.ts', import.meta.url), { typ
 const pad = new Pad($('pad'), onDraw);
 
 function drawn(): [string, Letter][] {
-  return [...letters].filter(([, l]) => l.strokes.length > 0);
+  return [...letters].filter(([c, l]) => c !== '' && l.strokes.length > 0);
 }
 
 // ---- searching -------------------------------------------------------------
@@ -64,15 +71,17 @@ let throttle = 0;
 function onDraw(strokes: Stroke[], done: boolean) {
   const letter = letters.get(active) ?? { strokes: [], version: 0 };
   letter.strokes = strokes;
-  letter.version++;
+  letter.version = ++versionSeq;
   letters.set(active, letter);
   syncLetterUi();
-  // While a stroke is in progress, search at most every 60 ms.
+  // While a stroke is in progress, search at most every 60 ms. When the pen
+  // lifts, a guessed letter is recognised again (an R starts out as a P).
   if (done) {
     clearTimeout(throttle);
     throttle = 0;
-    search();
-  } else if (!throttle) {
+    if (auto && strokes.length) detectLetter();
+    else search();
+  } else if (!throttle && active !== '') {
     throttle = window.setTimeout(() => {
       throttle = 0;
       search();
@@ -94,6 +103,25 @@ function search() {
   worker.postMessage(req);
 }
 
+function detectLetter() {
+  const l = letters.get(active);
+  if (!index || !l?.strokes.length) return;
+  detectFor = { key: active, version: l.version };
+  const req: DetectRequest = { type: 'detect', id: ++detectId, strokes: packStrokes(l.strokes) };
+  worker.postMessage(req);
+}
+
+function onGuesses(id: number, guesses: { char: string }[]) {
+  if (id !== detectId || !auto || !detectFor || detectFor.key !== active) return;
+  if (letters.get(active)?.version !== detectFor.version) return; // drawn on since
+  // A letter already drawn separately is not offered again.
+  const free = guesses.map((g) => g.char).filter((c) => c === active || !(letters.get(c)?.strokes.length ?? 0));
+  if (!free.length) return;
+  moveDrawing(free[0]);
+  showGuess(free.slice(1, 4));
+  search();
+}
+
 worker.onmessage = (e: MessageEvent<WorkerMessage>) => {
   const msg = e.data;
   if (msg.type === 'ready') {
@@ -102,8 +130,11 @@ worker.onmessage = (e: MessageEvent<WorkerMessage>) => {
     $('status').textContent = `${count} Google Fonts`;
     $('foot-count').textContent = count;
     search();
+    if (auto) detectLetter(); // drawn before the fonts were ready
   } else if (msg.type === 'error') {
     $('status').textContent = `Something went wrong: ${msg.message}`;
+  } else if (msg.type === 'guesses') {
+    onGuesses(msg.id, msg.guesses);
   } else if (msg.id > lastShown) {
     lastShown = msg.id;
     showResults(msg.matches, msg.total, msg.complete, msg.query, msg.ms);
@@ -331,18 +362,84 @@ function showResults(matches: Match[], total: number, complete: boolean, query: 
 
 // ---- letters, tools, filters ----------------------------------------------
 
+function setActive(char: string) {
+  if (char !== active) {
+    const padLetter = $('pad-letter');
+    padLetter.textContent = char;
+    padLetter.classList.remove('swap');
+    void padLetter.offsetWidth; // restart the animation
+    padLetter.classList.add('swap');
+  }
+  active = char;
+  syncLetterUi();
+}
+
+/** Files the drawing on the pad under another letter. */
+function moveDrawing(to: string) {
+  if (to === active) return;
+  const l = letters.get(active);
+  letters.delete(active);
+  if (l) letters.set(to, { strokes: l.strokes, version: ++versionSeq });
+  setActive(to);
+}
+
+function showGuess(alternatives: string[]) {
+  const guess = $('guess');
+  const said = document.createElement('span');
+  said.append('Looks like ', Object.assign(document.createElement('b'), { textContent: active }), '.');
+  const parts: (string | Node)[] = [said];
+  if (alternatives.length) {
+    parts.push(' Not it?');
+    for (const c of alternatives) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = c;
+      b.setAttribute('aria-label', `It is ${/[A-Z]/.test(c) ? `a capital ${c}` : c === '&' ? 'an ampersand' : c}`);
+      b.addEventListener('click', () => {
+        auto = false;
+        moveDrawing(c);
+        hideGuess();
+        search();
+      });
+      parts.push(b);
+    }
+  }
+  guess.replaceChildren(...parts);
+  guess.hidden = false;
+}
+
+function hideGuess() {
+  $('guess').hidden = true;
+}
+
+/** The visitor picks a letter (button or key): it is theirs, not a guess. */
 function selectLetter(char: string) {
   if (!index || !index.chars.includes(char)) return;
-  active = char;
+  hideGuess();
+  const guessed = auto && (letters.get(active)?.strokes.length ?? 0) > 0;
+  auto = false;
+  if (guessed && !(letters.get(char)?.strokes.length ?? 0)) {
+    // The drawing on the pad was the page's guess: this names it.
+    moveDrawing(char);
+    syncLetterUi();
+    search();
+    return;
+  }
+  letters.delete(''); // a drawing still waiting to be recognised
+  setActive(char);
   pad.set(letters.get(char)?.strokes ?? []);
-  const padLetter = $('pad-letter');
-  padLetter.textContent = char;
-  padLetter.classList.remove('swap');
-  void padLetter.offsetWidth; // restart the animation
-  padLetter.classList.add('swap');
-  $('hint-letter').textContent = char;
   syncLetterUi();
   search();
+}
+
+/** Clears the pad for another letter, recognised once drawn. */
+function nextLetter() {
+  auto = true;
+  hideGuess();
+  letters.delete('');
+  setActive('');
+  pad.set([]);
+  syncLetterUi();
 }
 
 function syncLetterUi() {
@@ -352,8 +449,12 @@ function syncLetterUi() {
     b.classList.toggle('drawn', (letters.get(c)?.strokes.length ?? 0) > 0);
   }
   const empty = !(letters.get(active)?.strokes.length ?? 0) && pad.all.length === 0;
-  $('pad-hint').hidden = !empty;
-  $('pad').setAttribute('aria-label', `Drawing pad for the letter ${active}`);
+  const hint = $('pad-hint');
+  hint.hidden = !empty;
+  if (active) hint.replaceChildren('Draw a ', Object.assign(document.createElement('b'), { textContent: active }), ' here');
+  else hint.textContent = 'Draw any letter here';
+  $('pad').setAttribute('aria-label', active ? `Drawing pad for the letter ${active}` : 'Drawing pad: draw any letter');
+  $<HTMLButtonElement>('next').disabled = empty;
 }
 
 function buildLetters(chars: string) {
@@ -391,22 +492,39 @@ function buildSeg<T extends string>(id: string, options: [T, string][], get: () 
 function setStrokes(strokes: Stroke[]) {
   const l = letters.get(active) ?? { strokes: [], version: 0 };
   l.strokes = strokes;
-  l.version++;
+  l.version = ++versionSeq;
   letters.set(active, l);
   pad.set(strokes);
   syncLetterUi();
   search();
 }
 
-const undo = () => setStrokes((letters.get(active)?.strokes ?? []).slice(0, -1));
-const clearLetter = () => setStrokes([]);
+function clearLetter() {
+  if (!auto) return setStrokes([]);
+  // A guessed letter goes back to waiting for a drawing.
+  letters.delete(active);
+  hideGuess();
+  setActive('');
+  pad.set([]);
+  syncLetterUi();
+  search();
+}
+
+function undo() {
+  const left = (letters.get(active)?.strokes ?? []).slice(0, -1);
+  if (auto && !left.length) return clearLetter();
+  setStrokes(left);
+  if (auto) detectLetter();
+}
 
 $('undo').addEventListener('click', undo);
 $('clear').addEventListener('click', clearLetter);
+$('next').addEventListener('click', nextLetter);
 $('reset').addEventListener('click', () => {
   letters.clear();
   limit = PAGE;
-  selectLetter('g');
+  nextLetter();
+  search();
 });
 $('more').addEventListener('click', () => {
   limit += PAGE;
@@ -428,5 +546,6 @@ window.addEventListener('keydown', (e) => {
 });
 
 buildLetters('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&');
+setActive('');
 buildSeg('category', CATEGORIES, () => category, (v) => (category = v));
 buildSeg('weight', WEIGHTS, () => weight, (v) => (weight = v));
