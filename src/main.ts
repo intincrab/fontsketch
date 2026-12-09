@@ -163,6 +163,31 @@ function loadFont(f: FontInfo): Promise<void> {
   return p;
 }
 
+function showFont(li: HTMLLIElement, f: FontInfo) {
+  loadFont(f).then(
+    () => li.classList.remove('pending'),
+    () => li.classList.replace('pending', 'failed'),
+  );
+}
+
+// A card's font downloads only when the card comes near the screen: the list
+// holds 48 cards, and most phones show a handful of them.
+const cardFonts = new WeakMap<HTMLLIElement, FontInfo>();
+const fontObserver =
+  'IntersectionObserver' in window
+    ? new IntersectionObserver(
+        (entries, observer) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            const li = e.target as HTMLLIElement;
+            observer.unobserve(li);
+            showFont(li, cardFonts.get(li)!);
+          }
+        },
+        { rootMargin: '400px 0px' },
+      )
+    : null;
+
 const SVG = 'http://www.w3.org/2000/svg';
 
 function overlay(glyph: number[] | null, query: number[] | null): SVGSVGElement {
@@ -253,10 +278,9 @@ function makeCard(font: number): HTMLLIElement {
   actions.append(link, copy);
 
   li.append(top, specimen, name, meta, sample, actions);
-  loadFont(f).then(
-    () => li.classList.remove('pending'),
-    () => li.classList.replace('pending', 'failed'),
-  );
+  cardFonts.set(li, f);
+  if (fontObserver) fontObserver.observe(li);
+  else showFont(li, f);
   return li;
 }
 
