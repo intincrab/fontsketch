@@ -21,11 +21,11 @@
 }
 
 :root {
-  /* Sanzo Wada, A Dictionary of Color Combinations, no. 268 */
-  --ground: #bce4e5; /* Nile Blue */
-  --deep: #253122; /* Deep Slate Olive */
-  --sienna: #bb7125; /* Raw Sienna */
-  --drab: #b59392; /* Light Brown Drab */
+  /* Sanzo Wada, A Dictionary of Color Combinations, no. 340 */
+  --ground: #b6bfc1; /* Neutral Gray */
+  --deep: #111314; /* Black */
+  --sienna: #f15a30; /* Peach Red */
+  --drab: #00b49b; /* Sea Green */
 
   --paper: var(--ground);
   --surface: color-mix(in oklab, var(--ground) 40%, white);
@@ -328,8 +328,9 @@ kbd {
 .peek {
   display: none;
   font-size: 14px;
-  color: var(--accent-ink);
-  text-decoration: none;
+  color: var(--ink);
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: 4px;
 }
 
 @media (hover: none) {
