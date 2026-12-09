@@ -5,6 +5,10 @@ You don't have to say which letter it is: the page recognises it, and you can
 correct it with one tap. Draw more letters (say a `g` and an `R`) to narrow it down. Matching runs in your
 browser; nothing you draw is sent anywhere.
 
+**Try it: [fontsketch.vercel.app](https://fontsketch.vercel.app)**
+
+![Drawing a g and then an R: the page recognises each letter and the closest fonts re-sort as you draw](docs/demo.gif)
+
 ## How it works
 
 1. **Fonts.** `scripts/fetch-fonts.mjs` downloads one upright Latin TTF per Google
