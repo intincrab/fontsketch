@@ -1,0 +1,375 @@
+import { Pad, packStrokes, type Stroke } from './pad';
+import type { Category, FontIndex, FontInfo, Match, SearchRequest, WeightBucket, WorkerMessage } from './types';
+
+const PAGE = 48;
+const CATEGORIES: [Category | 'all', string][] = [
+  ['all', 'All'],
+  ['sans-serif', 'Sans'],
+  ['serif', 'Serif'],
+  ['display', 'Display'],
+  ['handwriting', 'Handwriting'],
+  ['monospace', 'Mono'],
+];
+const WEIGHTS: [WeightBucket | 'all', string][] = [
+  ['all', 'Any weight'],
+  ['light', 'Light'],
+  ['regular', 'Regular'],
+  ['bold', 'Bold'],
+];
+const CATEGORY_LABEL: Record<Category, string> = {
+  'sans-serif': 'Sans serif',
+  serif: 'Serif',
+  display: 'Display',
+  handwriting: 'Handwriting',
+  monospace: 'Monospace',
+};
+const CSS_FALLBACK: Record<Category, string> = {
+  'sans-serif': 'sans-serif',
+  serif: 'serif',
+  display: 'system-ui',
+  handwriting: 'cursive',
+  monospace: 'monospace',
+};
+const SAMPLE = 'Sphinx of black quartz, judge my vow';
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+// ---- state -----------------------------------------------------------------
+
+interface Letter {
+  strokes: Stroke[];
+  version: number;
+}
+
+let index: FontIndex | null = null;
+const letters = new Map<string, Letter>(); // in the order they were first drawn
+let active = 'g';
+let category: Category | 'all' = 'all';
+let weight: WeightBucket | 'all' = 'all';
+let limit = PAGE;
+let requestId = 0;
+let lastShown = 0;
+
+const worker = new Worker(new URL('./matcher.worker.ts', import.meta.url), { type: 'module' });
+const pad = new Pad($('pad'), onDraw);
+
+function drawn(): [string, Letter][] {
+  return [...letters].filter(([, l]) => l.strokes.length > 0);
+}
+
+// ---- searching -------------------------------------------------------------
+
+let throttle = 0;
+function onDraw(strokes: Stroke[], done: boolean) {
+  const letter = letters.get(active) ?? { strokes: [], version: 0 };
+  letter.strokes = strokes;
+  letter.version++;
+  letters.set(active, letter);
+  syncLetterUi();
+  // While a stroke is in progress, search at most every 60 ms.
+  if (done) {
+    clearTimeout(throttle);
+    throttle = 0;
+    search();
+  } else if (!throttle) {
+    throttle = window.setTimeout(() => {
+      throttle = 0;
+      search();
+    }, 60);
+  }
+}
+
+function search() {
+  if (!index) return;
+  const req: SearchRequest = {
+    type: 'search',
+    id: ++requestId,
+    letters: drawn().map(([char, l]) => ({ char, version: l.version, strokes: packStrokes(l.strokes) })),
+    focus: active,
+    category,
+    weight,
+    limit,
+  };
+  worker.postMessage(req);
+}
+
+worker.onmessage = (e: MessageEvent<WorkerMessage>) => {
+  const msg = e.data;
+  if (msg.type === 'ready') {
+    index = msg.index;
+    const count = `${index.fonts.length.toLocaleString()}`;
+    $('status').textContent = `${count} Google Fonts`;
+    $('foot-count').textContent = count;
+    search();
+  } else if (msg.type === 'error') {
+    $('status').textContent = `Something went wrong: ${msg.message}`;
+  } else if (msg.id > lastShown) {
+    lastShown = msg.id;
+    showResults(msg.matches, msg.total, msg.complete, msg.query, msg.ms);
+  }
+};
+
+// ---- results ---------------------------------------------------------------
+
+const cards = new Map<number, HTMLLIElement>();
+const fontLoads = new Map<string, Promise<void>>();
+
+function loadFont(f: FontInfo): Promise<void> {
+  let p = fontLoads.get(f.id);
+  if (!p) {
+    const face = new FontFace(
+      `fs-${f.id}`,
+      `url(https://cdn.jsdelivr.net/fontsource/fonts/${f.id}@latest/latin-${f.weight}-normal.woff2) format("woff2")`,
+      { weight: String(f.weight), display: 'swap' },
+    );
+    p = face.load().then((loaded) => {
+      document.fonts.add(loaded);
+    });
+    p.catch(() => fontLoads.delete(f.id));
+    fontLoads.set(f.id, p);
+  }
+  return p;
+}
+
+const SVG = 'http://www.w3.org/2000/svg';
+
+function overlay(glyph: number[] | null, query: number[] | null): SVGSVGElement {
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('viewBox', '-0.1 -0.1 1.2 1.2');
+  svg.setAttribute('class', 'fit');
+  svg.setAttribute('aria-hidden', 'true');
+  const dots = (pts: number[], cls: string, r: number) => {
+    for (let i = 0; i < pts.length; i += 2) {
+      const c = document.createElementNS(SVG, 'circle');
+      c.setAttribute('cx', pts[i].toFixed(3));
+      c.setAttribute('cy', pts[i + 1].toFixed(3));
+      c.setAttribute('r', String(r));
+      c.setAttribute('class', cls);
+      svg.append(c);
+    }
+  };
+  if (glyph) dots(glyph, 'g', 0.022);
+  if (query) dots(query, 'q', 0.014);
+  return svg;
+}
+
+function cssSnippet(f: FontInfo): string {
+  const fam = f.family.replace(/ /g, '+');
+  return (
+    `@import url('https://fonts.googleapis.com/css2?family=${fam}:wght@${f.weight}&display=swap');\n` +
+    `font-family: '${f.family}', ${CSS_FALLBACK[f.category]};`
+  );
+}
+
+function makeCard(font: number): HTMLLIElement {
+  const f = index!.fonts[font];
+  const li = document.createElement('li');
+  li.className = 'card pending';
+
+  const top = document.createElement('div');
+  top.className = 'card-top';
+  const rank = document.createElement('span');
+  rank.className = 'rank';
+  top.append(rank);
+
+  const specimen = document.createElement('div');
+  specimen.className = 'specimen';
+  specimen.style.fontFamily = `"fs-${f.id}", ${CSS_FALLBACK[f.category]}`;
+
+  const name = document.createElement('h3');
+  name.className = 'name';
+  name.textContent = f.family;
+
+  const meta = document.createElement('p');
+  meta.className = 'meta';
+  meta.textContent = `${CATEGORY_LABEL[f.category]} · ${f.weight}`;
+  const similar = document.createElement('span');
+  similar.className = 'similar';
+  similar.hidden = true;
+  meta.append(' ', similar);
+
+  const sample = document.createElement('p');
+  sample.className = 'sample';
+  sample.style.fontFamily = specimen.style.fontFamily;
+  sample.textContent = SAMPLE;
+
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+  const link = document.createElement('a');
+  link.href = `https://fonts.google.com/specimen/${f.family.replace(/ /g, '+')}`;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = 'Google Fonts ↗';
+  link.setAttribute('aria-label', `${f.family} on Google Fonts`);
+  const copy = document.createElement('button');
+  copy.type = 'button';
+  copy.textContent = 'Copy CSS';
+  copy.setAttribute('aria-label', `Copy CSS for ${f.family}`);
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(cssSnippet(f));
+      copy.textContent = 'Copied';
+    } catch {
+      copy.textContent = 'Copy failed';
+    }
+    setTimeout(() => (copy.textContent = 'Copy CSS'), 1400);
+  });
+  actions.append(link, copy);
+
+  li.append(top, specimen, name, meta, sample, actions);
+  loadFont(f).then(
+    () => li.classList.remove('pending'),
+    () => li.classList.replace('pending', 'failed'),
+  );
+  return li;
+}
+
+function showResults(matches: Match[], total: number, complete: boolean, query: number[] | null, ms: number) {
+  const fonts = index!.fonts;
+  const used = drawn().map(([c]) => c);
+  const specimenText = used.length ? used.join('') : 'Ag';
+
+  const items = matches.map((m, i) => {
+    let li = cards.get(m.font);
+    if (!li) {
+      li = makeCard(m.font);
+      cards.set(m.font, li);
+    }
+    li.querySelector('.rank')!.textContent = String(i + 1);
+    const specimen = li.querySelector<HTMLElement>('.specimen')!;
+    if (specimen.textContent !== specimenText) specimen.textContent = specimenText;
+    specimen.dataset.len = String(Math.min(specimenText.length, 3));
+    const similar = li.querySelector<HTMLElement>('.similar')!;
+    similar.hidden = m.similar.length === 0;
+    if (m.similar.length) {
+      similar.textContent = `+${m.similar.length} similar`;
+      similar.title = m.similar.join(', ');
+    }
+    li.querySelector('.fit')?.remove();
+    if (m.glyph && query) {
+      const svg = overlay(m.glyph, query);
+      const title = document.createElementNS(SVG, 'title');
+      title.textContent = `Your ${active} (dots) over the centre line of ${fonts[m.font].family}'s`;
+      svg.prepend(title);
+      li.querySelector('.card-top')!.append(svg);
+    }
+    return li;
+  });
+  $('grid').replaceChildren(...items);
+
+  $('more').hidden = complete;
+
+  // On narrow screens the results sit below the pad, so name the best one here.
+  const peek = $('peek');
+  peek.hidden = !used.length || !matches.length;
+  if (matches.length) peek.textContent = `Best match: ${fonts[matches[0].font].family} · see all ↓`;
+
+  const title = $('results-title');
+  const sub = $('results-sub');
+  if (!used.length) {
+    title.textContent = 'Draw a letter to start';
+    sub.textContent = 'Until then, here are the most used Google Fonts.';
+  } else {
+    title.textContent = `Closest to your ${used.map((c) => `“${c}”`).join(' + ')}`;
+    const narrow = used.length === 1 ? ' Draw another letter to narrow it down.' : '';
+    sub.textContent = `${total.toLocaleString()} fonts compared in ${Math.max(1, Math.round(ms))} ms.${narrow}`;
+  }
+}
+
+// ---- letters, tools, filters ----------------------------------------------
+
+function selectLetter(char: string) {
+  if (!index || !index.chars.includes(char)) return;
+  active = char;
+  pad.set(letters.get(char)?.strokes ?? []);
+  $('pad-letter').textContent = char;
+  $('hint-letter').textContent = char;
+  syncLetterUi();
+  search();
+}
+
+function syncLetterUi() {
+  for (const b of $('letters').querySelectorAll<HTMLButtonElement>('button')) {
+    const c = b.dataset.char!;
+    b.setAttribute('aria-pressed', String(c === active));
+    b.classList.toggle('drawn', (letters.get(c)?.strokes.length ?? 0) > 0);
+  }
+  const empty = !(letters.get(active)?.strokes.length ?? 0) && pad.all.length === 0;
+  $('pad-hint').hidden = !empty;
+  $('pad').setAttribute('aria-label', `Drawing pad for the letter ${active}`);
+}
+
+function buildLetters(chars: string) {
+  const wrap = $('letters');
+  for (const c of chars) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.char = c;
+    b.textContent = c;
+    b.setAttribute('aria-label', /[A-Z]/.test(c) ? `Capital ${c}` : c === '&' ? 'Ampersand' : c);
+    b.addEventListener('click', () => selectLetter(c));
+    wrap.append(b);
+  }
+  syncLetterUi();
+}
+
+function buildSeg<T extends string>(id: string, options: [T, string][], get: () => T, set: (v: T) => void) {
+  const wrap = $(id);
+  for (const [value, label] of options) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('role', 'radio');
+    b.textContent = label;
+    b.addEventListener('click', () => {
+      set(value);
+      for (const o of wrap.children) o.setAttribute('aria-checked', String(o === b));
+      limit = PAGE;
+      search();
+    });
+    b.setAttribute('aria-checked', String(value === get()));
+    wrap.append(b);
+  }
+}
+
+function setStrokes(strokes: Stroke[]) {
+  const l = letters.get(active) ?? { strokes: [], version: 0 };
+  l.strokes = strokes;
+  l.version++;
+  letters.set(active, l);
+  pad.set(strokes);
+  syncLetterUi();
+  search();
+}
+
+const undo = () => setStrokes((letters.get(active)?.strokes ?? []).slice(0, -1));
+const clearLetter = () => setStrokes([]);
+
+$('undo').addEventListener('click', undo);
+$('clear').addEventListener('click', clearLetter);
+$('reset').addEventListener('click', () => {
+  letters.clear();
+  limit = PAGE;
+  selectLetter('g');
+});
+$('more').addEventListener('click', () => {
+  limit += PAGE;
+  search();
+});
+
+window.addEventListener('keydown', (e) => {
+  const target = e.target as HTMLElement;
+  if (target.closest('input, textarea, [contenteditable]')) return;
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+    e.preventDefault();
+    undo();
+  } else if (e.key === 'Escape') {
+    clearLetter();
+  } else if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.length === 1 && index?.chars.includes(e.key)) {
+    // Letter keys switch letters, but leave Space/Enter on a focused button alone.
+    selectLetter(e.key);
+  }
+});
+
+buildLetters('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&');
+buildSeg('category', CATEGORIES, () => category, (v) => (category = v));
+buildSeg('weight', WEIGHTS, () => weight, (v) => (weight = v));

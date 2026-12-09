@@ -1,0 +1,22 @@
+{
+  "name": "fontsketch",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "fonts": "node scripts/fetch-fonts.mjs",
+    "data": "scripts/rust.sh cargo run --release -p fontsketch-prep -- /work/fonts-cache /work/public/data",
+    "wasm": "scripts/build-wasm.sh",
+    "test:rust": "scripts/rust.sh cargo test --release"
+  },
+  "dependencies": {
+    "perfect-freehand": "^1.2.3"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}

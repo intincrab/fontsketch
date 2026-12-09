@@ -1,0 +1,5 @@
+node_modules/
+dist/
+fonts-cache/
+rust/target/
+.DS_Store

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fontsketch: draw a letter, find the font</title>
+    <meta name="description" content="Draw a letter the way you remember it and find the Google Font with that shape. Matching runs in your browser." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b1a17'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='22' text-anchor='middle' fill='%23f6f3ec'%3Eg%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <h1 class="brand">Font<em>sketch</em></h1>
+      <p class="tagline">Draw a letter the way you remember it. Find the font.</p>
+      <p class="status" id="status">Loading fonts…</p>
+    </header>
+
+    <main class="layout">
+      <section class="studio" aria-label="Drawing">
+        <div class="letters" id="letters" role="toolbar" aria-label="Letter to draw"></div>
+
+        <div class="pad-wrap">
+          <canvas id="pad"></canvas>
+          <span class="pad-letter" id="pad-letter" aria-hidden="true">g</span>
+          <p class="pad-hint" id="pad-hint">Draw a <b id="hint-letter">g</b> here</p>
+        </div>
+
+        <div class="tools">
+          <button type="button" id="undo">Undo</button>
+          <button type="button" id="clear">Clear letter</button>
+          <button type="button" id="reset">Start over</button>
+        </div>
+        <a class="peek" id="peek" href="#results-title" hidden></a>
+        <p class="keys">Type a letter to switch to it · <kbd>⌘Z</kbd> undo · <kbd>Esc</kbd> clear</p>
+
+        <div class="filters">
+          <div class="seg" id="category" role="radiogroup" aria-label="Style"></div>
+          <div class="seg" id="weight" role="radiogroup" aria-label="Stroke weight"></div>
+        </div>
+      </section>
+
+      <section class="results" aria-labelledby="results-title">
+        <div class="results-head">
+          <h2 id="results-title">Draw a letter to start</h2>
+          <p id="results-sub" aria-live="polite"></p>
+        </div>
+        <ol class="grid" id="grid"></ol>
+        <button type="button" class="more" id="more" hidden>Show more</button>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>
+        <span id="foot-count">About 1,700</span> Google Fonts, served by <a href="https://fontsource.org" target="_blank" rel="noopener">Fontsource</a>.
+        Each glyph is thinned to its centre line and compared with your strokes by a Rust matcher compiled to
+        WebAssembly. Nothing you draw leaves your browser.
+      </p>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
