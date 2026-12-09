@@ -481,16 +481,10 @@ function syncLetterUi() {
   $<HTMLButtonElement>('next').disabled = empty;
 }
 
-function buildLetters(chars: string) {
-  const wrap = $('letters');
-  for (const c of chars) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.dataset.char = c;
-    b.textContent = c;
-    b.setAttribute('aria-label', /[A-Z]/.test(c) ? `Capital ${c}` : c === '&' ? 'Ampersand' : c);
-    b.addEventListener('click', () => selectLetter(c));
-    wrap.append(b);
+// The buttons are in index.html, so the picker has its height before this runs.
+function wireLetters() {
+  for (const b of $('letters').querySelectorAll<HTMLButtonElement>('button')) {
+    b.addEventListener('click', () => selectLetter(b.dataset.char!));
   }
   syncLetterUi();
 }
@@ -569,7 +563,7 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-buildLetters('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&');
+wireLetters();
 setActive('');
 buildSeg('category', CATEGORIES, () => category, (v) => (category = v));
 buildSeg('weight', WEIGHTS, () => weight, (v) => (weight = v));
