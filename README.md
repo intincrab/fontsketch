@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://fontsketch.vercel.app"><b>Open Fontsketch</b></a>
+  <a href="https://fontsketch.intincrab.com"><b>Open Fontsketch</b></a>
 </p>
 
 <p align="center">
