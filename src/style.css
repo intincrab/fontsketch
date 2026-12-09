@@ -21,32 +21,41 @@
 }
 
 :root {
-  --paper: #f4f1ea;
-  --surface: #fbfaf6;
-  --ink: #1b1a17;
-  --muted: #6f6a60;
-  --faint: #d9d3c6;
-  --hair: #e3ddd0;
-  --accent: #d9442b;
-  --accent-soft: rgb(217 68 43 / 0.12);
-  --dot: #c9c1b1;
+  /* Sanzo Wada, A Dictionary of Color Combinations, no. 268 */
+  --ground: #bce4e5; /* Nile Blue */
+  --deep: #253122; /* Deep Slate Olive */
+  --sienna: #bb7125; /* Raw Sienna */
+  --drab: #b59392; /* Light Brown Drab */
+
+  --paper: var(--ground);
+  --surface: color-mix(in oklab, var(--ground) 40%, white);
+  --ink: var(--deep);
+  --muted: color-mix(in oklab, var(--deep) 74%, var(--ground));
+  --faint: color-mix(in oklab, var(--deep) 30%, var(--ground));
+  --hair: color-mix(in oklab, var(--deep) 13%, var(--ground));
+  --accent: var(--sienna);
+  --accent-ink: color-mix(in oklab, var(--sienna) 60%, var(--deep));
+  --accent-soft: color-mix(in oklab, var(--sienna) 20%, transparent);
+  --dot: var(--drab);
   --serif: 'Instrument Serif', Georgia, serif;
   --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
   --sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: light dark;
 }
 
+/* Dark: the same four colours, ground and ink swapped. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #131210;
-    --surface: #1b1a17;
-    --ink: #ece7dc;
-    --muted: #9c968a;
-    --faint: #3a372f;
-    --hair: #2c2a24;
-    --accent: #f0664c;
-    --accent-soft: rgb(240 102 76 / 0.16);
-    --dot: #4a463d;
+    --paper: var(--deep);
+    --surface: color-mix(in oklab, var(--deep) 90%, var(--ground));
+    --ink: var(--ground);
+    --muted: color-mix(in oklab, var(--ground) 80%, var(--deep));
+    --faint: color-mix(in oklab, var(--ground) 32%, var(--deep));
+    --hair: color-mix(in oklab, var(--ground) 16%, var(--deep));
+    --accent: color-mix(in oklab, var(--sienna) 66%, white);
+    --accent-ink: var(--accent);
+    --accent-soft: color-mix(in oklab, var(--sienna) 30%, transparent);
+    --dot: color-mix(in oklab, var(--drab) 75%, var(--deep));
   }
 }
 
@@ -99,7 +108,7 @@ button {
 }
 
 .brand em {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .tagline {
@@ -319,7 +328,7 @@ kbd {
 .peek {
   display: none;
   font-size: 14px;
-  color: var(--accent);
+  color: var(--accent-ink);
   text-decoration: none;
 }
 
@@ -421,7 +430,7 @@ kbd {
 }
 
 .card.best .rank {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .card.best .fit {
@@ -578,11 +587,11 @@ kbd {
 
 .actions a:hover,
 .actions button:hover {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .actions button.done {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .more {
