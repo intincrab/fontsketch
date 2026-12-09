@@ -3,3 +3,4 @@ dist/
 fonts-cache/
 rust/target/
 .DS_Store
+.vercel
