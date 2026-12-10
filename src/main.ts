@@ -184,9 +184,36 @@ function loadFont(f: FontInfo): Promise<void> {
   return p;
 }
 
+// Some display fonts (Boldonse, for one) draw letters far taller than their
+// size: a card's fixed line would cut them off. Measure how tall the letters
+// stand once the font is in, and shrink only those fonts to a usual height.
+const fits = new Map<string, number>();
+let measureCtx: CanvasRenderingContext2D | null | undefined;
+
+function fitFor(f: FontInfo): number {
+  const key = faceKey(f);
+  let fit = fits.get(key);
+  if (fit === undefined) {
+    fit = 1;
+    measureCtx ??= document.createElement('canvas').getContext('2d');
+    if (measureCtx) {
+      measureCtx.font = `${f.style} ${f.weight} 100px "fs-${key}"`;
+      const m = measureCtx.measureText('Hgjpy');
+      const ink = (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) / 100;
+      if (ink > 1.05) fit = Math.max(0.55, 1.05 / ink);
+    }
+    fits.set(key, fit);
+  }
+  return fit;
+}
+
 function showFont(li: HTMLLIElement, f: FontInfo) {
   loadFont(f).then(
-    () => li.classList.remove('pending'),
+    () => {
+      const fit = fitFor(f);
+      if (fit < 1) li.style.setProperty('--fit', fit.toFixed(3));
+      li.classList.remove('pending');
+    },
     () => li.classList.replace('pending', 'failed'),
   );
 }

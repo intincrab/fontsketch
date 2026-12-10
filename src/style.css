@@ -136,12 +136,12 @@ button {
   margin: 0;
   color: var(--muted);
   font-size: 16px;
+  text-wrap: pretty;
 }
 
 .status {
   margin: 0 0 0 auto;
-  font-family: var(--mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -510,6 +510,7 @@ kbd {
 
 .card.best .rank {
   color: var(--accent-ink);
+  font-weight: 600;
 }
 
 .card.best .fit {
@@ -536,7 +537,7 @@ kbd {
 }
 
 .card.best .sample {
-  font-size: 22px;
+  font-size: calc(22px * var(--fit, 1));
   -webkit-line-clamp: 1;
 }
 
@@ -548,8 +549,8 @@ kbd {
 }
 
 .rank {
-  font-family: var(--mono);
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 
@@ -589,8 +590,13 @@ kbd {
   font-size: 78px;
   line-height: 96px;
   white-space: nowrap;
+  /* Clip sideways only, so a tall letter shrunk by --fit keeps its top. */
   overflow: hidden;
-  text-overflow: clip;
+  overflow: clip visible;
+  /* --fit shrinks fonts whose letters stand taller than their line, such as
+     Boldonse, so they are not cut off (set in main.ts once the font loads). */
+  transform: scale(var(--fit, 1));
+  transform-origin: left center;
   transition: opacity 260ms var(--ease-out);
 }
 
@@ -635,8 +641,8 @@ kbd {
 
 .sample {
   margin: 10px 0 12px;
-  font-size: 17px;
-  line-height: 1.3;
+  font-size: calc(17px * var(--fit, 1));
+  line-height: calc(1.3 / var(--fit, 1));
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
