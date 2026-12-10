@@ -1,3 +1,7 @@
+/* Fontsketch. Sanzo Wada, A Dictionary of Color Combinations, no. 340:
+   neutral grey, black, peach red, sea green. The pad leads, the best match
+   is the one dark field on a grey page. */
+
 @font-face {
   font-family: 'Instrument Serif';
   font-style: normal;
@@ -13,51 +17,63 @@
   src: url(https://cdn.jsdelivr.net/fontsource/fonts/instrument-serif@latest/latin-400-italic.woff2) format('woff2');
 }
 @font-face {
-  font-family: 'IBM Plex Mono';
+  font-family: 'Atkinson Hyperlegible Next';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 400 700;
   font-display: swap;
-  src: url(https://cdn.jsdelivr.net/fontsource/fonts/ibm-plex-mono@latest/latin-400-normal.woff2) format('woff2');
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/atkinson-hyperlegible-next:vf@latest/latin-wght-normal.woff2) format('woff2');
 }
 
 :root {
-  /* Sanzo Wada, A Dictionary of Color Combinations, no. 340 */
-  --ground: #b6bfc1; /* Neutral Gray */
-  --deep: #111314; /* Black */
-  --sienna: #f15a30; /* Peach Red */
-  --drab: #00b49b; /* Sea Green */
-
-  --paper: var(--ground);
-  --surface: color-mix(in oklab, var(--ground) 40%, white);
-  --ink: var(--deep);
-  --muted: color-mix(in oklab, var(--deep) 74%, var(--ground));
-  --faint: color-mix(in oklab, var(--deep) 30%, var(--ground));
-  --hair: color-mix(in oklab, var(--deep) 13%, var(--ground));
-  --accent: var(--sienna);
-  --accent-ink: color-mix(in oklab, var(--sienna) 60%, var(--deep));
-  --accent-soft: color-mix(in oklab, var(--sienna) 20%, transparent);
-  --dot: var(--drab);
-  --serif: 'Instrument Serif', Georgia, serif;
-  --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
-  --sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: light dark;
-  /* One curve for everything that enters, presses or settles. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --sys: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --key: 'Atkinson Hyperlegible Next', var(--sys);
+  --pad-ink: var(--ink);
+  --control-radius: 999px;
+  --grey: #b6bfc1;
+  --black: #111314;
+  --red: #f15a30;
+  --green: #00b49b;
+
+  --display: 'Instrument Serif', Georgia, serif;
+  --text: var(--sys);
+
+  --ground: var(--grey);
+  --surface: color-mix(in oklab, var(--grey) 72%, white);
+  --raised: color-mix(in oklab, var(--grey) 45%, white);
+  --hover: color-mix(in oklab, var(--grey) 30%, white);
+  --ink: var(--black);
+  --muted: color-mix(in oklab, var(--black) 72%, var(--grey));
+  --accent: var(--black);
+  --accent-hover: color-mix(in oklab, var(--black) 85%, var(--grey));
+  --accent-ink: color-mix(in oklab, var(--red) 62%, var(--black));
+  --on-accent: var(--grey);
+  --dot: var(--green);
+  --mark: var(--red);
+  --pad: color-mix(in oklab, var(--grey) 35%, white);
+  --guide: color-mix(in oklab, var(--black) 12%, transparent);
+  --guide-strong: color-mix(in oklab, var(--black) 30%, transparent);
+  --pad-radius: 20px;
+  --key-radius: 9px;
+  --card-radius: 18px;
 }
 
-/* Dark: the same four colours, ground and ink swapped. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: var(--deep);
-    --surface: color-mix(in oklab, var(--deep) 90%, var(--ground));
-    --ink: var(--ground);
-    --muted: color-mix(in oklab, var(--ground) 80%, var(--deep));
-    --faint: color-mix(in oklab, var(--ground) 32%, var(--deep));
-    --hair: color-mix(in oklab, var(--ground) 16%, var(--deep));
-    --accent: color-mix(in oklab, var(--sienna) 66%, white);
-    --accent-ink: var(--accent);
-    --accent-soft: color-mix(in oklab, var(--sienna) 30%, transparent);
-    --dot: color-mix(in oklab, var(--drab) 75%, var(--deep));
+    --ground: var(--black);
+    --surface: color-mix(in oklab, var(--black) 86%, var(--grey));
+    --raised: color-mix(in oklab, var(--black) 92%, var(--grey));
+    --hover: color-mix(in oklab, var(--black) 78%, var(--grey));
+    --ink: var(--grey);
+    --muted: color-mix(in oklab, var(--grey) 76%, var(--black));
+    --accent: var(--grey);
+    --accent-hover: color-mix(in oklab, var(--grey) 85%, white);
+    --accent-ink: color-mix(in oklab, var(--red) 70%, white);
+    --on-accent: var(--black);
+    --pad: color-mix(in oklab, var(--black) 90%, var(--grey));
+    --guide: color-mix(in oklab, var(--grey) 14%, transparent);
+    --guide-strong: color-mix(in oklab, var(--grey) 32%, transparent);
   }
 }
 
@@ -66,13 +82,11 @@
 }
 
 html {
-  background: var(--paper);
+  background: var(--ground);
   color: var(--ink);
-  font-family: var(--sans);
+  font-family: var(--text);
   -webkit-font-smoothing: antialiased;
-  /* Every control has its own :active state, so the grey tap flash goes. */
   -webkit-tap-highlight-color: transparent;
-  /* No font inflation when a phone turns to landscape. */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -80,12 +94,9 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  /* The smallest viewport, so the page never starts taller than the screen. */
   min-height: 100svh;
 }
 
-/* Taps fire at once (no double-tap-zoom wait), and holding a button does not
-   select its label. Text that is content stays selectable. */
 button,
 a {
   touch-action: manipulation;
@@ -94,9 +105,6 @@ a {
 button {
   -webkit-user-select: none;
   user-select: none;
-}
-
-button {
   font: inherit;
   color: inherit;
   cursor: pointer;
@@ -107,29 +115,30 @@ button {
   outline-offset: 2px;
 }
 
-/* ---- header ---------------------------------------------------------- */
+/* ---- header: name, what it does, which script, how many fonts -------- */
 
 .top {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: baseline;
-  gap: 18px;
-  flex-wrap: wrap;
+  column-gap: 24px;
   max-width: 1480px;
   margin: 0 auto;
-  padding: 28px 32px 8px;
+  padding: 26px 32px 18px;
 }
 
 .brand {
   margin: 0;
-  font-family: var(--serif);
+  font-family: var(--display);
   font-weight: 400;
   font-size: 46px;
-  letter-spacing: -0.015em;
   line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .brand em {
-  color: var(--accent-ink);
+  font-style: normal;
 }
 
 .tagline {
@@ -140,87 +149,266 @@ button {
 }
 
 .status {
-  margin: 0 0 0 auto;
-  font-size: 13px;
+  margin: 0;
+  font-size: 14px;
   color: var(--muted);
+  white-space: nowrap;
 }
-
-/* ---- layout ---------------------------------------------------------- */
-
-.layout {
-  display: grid;
-  grid-template-columns: minmax(320px, 440px) 1fr;
-  gap: 40px;
-  max-width: 1480px;
-  margin: 0 auto;
-  padding: 20px 32px 48px;
-  align-items: start;
-}
-
-.studio {
-  position: sticky;
-  top: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-/* ---- script switch --------------------------------------------------- */
 
 .scripts {
   display: flex;
-  gap: 6px;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  align-self: center;
 }
 
 .scripts a {
-  padding: 5px 12px;
-  border: 1px solid var(--hair);
-  border-radius: 999px;
-  font-size: 13px;
+  padding: 6px 14px;
+  border-radius: var(--control-radius);
+  font-size: 14px;
   color: var(--muted);
   text-decoration: none;
   transition:
-    background 120ms ease,
-    border-color 120ms ease,
-    color 120ms ease;
+    background 140ms ease,
+    color 140ms ease;
+}
+
+.scripts a[lang='hi'] {
+  font-family: var(--sys);
 }
 
 .scripts a[aria-current='page'] {
   background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
+  color: var(--ground);
+}
+
+/* ---- the two columns ------------------------------------------------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(340px, 456px) minmax(0, 1fr);
+  gap: 48px;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 8px 32px 72px;
+  align-items: start;
+}
+
+/* The pad leads: recognition names the letter, so the picker is the second
+   way in, under the tools. */
+.studio {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pad-wrap {
+  order: 1;
+}
+.guess {
+  order: 2;
+}
+.tools {
+  order: 3;
+}
+.letters {
+  order: 4;
+}
+.keys {
+  order: 5;
+}
+.peek {
+  order: 6;
+}
+
+/* ---- drawing pad ----------------------------------------------------- */
+
+.pad-wrap {
+  position: relative;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  aspect-ratio: 1;
+  border-radius: var(--pad-radius);
+  background:
+    linear-gradient(var(--guide), var(--guide)) 0 30% / 100% 1px no-repeat,
+    linear-gradient(var(--guide-strong), var(--guide-strong)) 0 68% / 100% 1px no-repeat,
+    radial-gradient(circle, var(--guide) 1px, transparent 1.5px) 0 0 / 24px 24px,
+    var(--pad);
+  overflow: hidden;
+}
+
+.pad-wrap canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  /* pad.ts paints strokes in --ink, read from the canvas. */
+  --ink: var(--pad-ink);
+}
+
+.pad-letter {
+  position: absolute;
+  top: 12px;
+  left: 18px;
+  font-family: var(--display);
+  font-size: 44px;
+  line-height: 1;
+  color: var(--guide-strong);
+  pointer-events: none;
+}
+
+.pad-letter.swap {
+  animation: letter-in 200ms var(--ease-out);
+}
+
+@keyframes letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.pad-hint {
+  position: absolute;
+  inset: auto 0 18px;
+  margin: 0;
+  text-align: center;
+  font-size: 15px;
+  color: var(--pad-hint, var(--muted));
+  pointer-events: none;
+}
+
+.pad-hint b {
+  font-weight: 600;
+  color: var(--pad-ink);
+}
+
+/* ---- what it thinks you drew ----------------------------------------- */
+
+.guess {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  min-height: 36px;
+  font-size: 15px;
+  color: var(--muted);
+  transition: opacity 150ms var(--ease-out);
+}
+
+.guess[hidden] {
+  display: flex;
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
+}
+
+.guess b {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.guess button {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--key-radius);
+  background: var(--surface);
+  font-family: var(--display);
+  font-size: 21px;
+  line-height: 1;
+  transition:
+    background 120ms ease,
+    transform 160ms var(--ease-out);
+}
+
+/* ---- tools ----------------------------------------------------------- */
+
+.tools {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tools button,
+.more {
+  padding: 9px 16px;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  font-size: 14px;
+}
+
+.tools button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.tools #next:not(:disabled) {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+@media (min-width: 480px) {
+  .tools #reset {
+    margin-left: auto;
+  }
+}
+
+.tools button,
+.more,
+.seg button,
+.letters button,
+.guess button {
+  transition:
+    background 120ms ease,
+    color 120ms ease,
+    transform 160ms var(--ease-out);
+}
+
+.tools button:active,
+.more:active,
+.seg button:active,
+.letters button:active,
+.guess button:active {
+  transform: scale(0.96);
 }
 
 /* ---- letter picker --------------------------------------------------- */
 
 .letters {
   display: grid;
-  /* minmax(0, …): a key never widens its column, so wide Devanagari letters
-     cannot push the grid past a phone's width. */
   grid-template-columns: repeat(13, minmax(0, 1fr));
-  gap: 4px;
+  gap: 3px;
+  margin-top: 6px;
 }
 
 .letters button {
   position: relative;
   aspect-ratio: 1;
   padding: 0;
-  border: 1px solid var(--hair);
-  border-radius: 7px;
+  border: 0;
+  border-radius: var(--key-radius);
   background: var(--surface);
-  font-family: var(--mono);
-  font-size: 13px;
-  transition:
-    background 120ms ease,
-    border-color 120ms ease,
-    transform 160ms var(--ease-out);
+  font-family: var(--key);
+  font-size: 14px;
+  color: var(--muted);
 }
 
-/* Devanagari keys: the code font has no Devanagari, and its letters need a
-   larger size than Latin ones to read at key size. Vowels, consonants and
-   digits each start a row. */
 .letters[lang='hi'] button {
-  font-family: var(--sans);
+  font-family: var(--sys);
   font-size: 16px;
 }
 
@@ -228,14 +416,13 @@ button {
   grid-column-start: 1;
 }
 
-.letters button:active {
-  transform: scale(0.95);
-}
-
 .letters button[aria-pressed='true'] {
   background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
+  color: var(--ground);
+}
+
+.letters button.drawn:not([aria-pressed='true']) {
+  color: var(--ink);
 }
 
 .letters button.drawn::after {
@@ -257,193 +444,23 @@ button {
   }
 }
 
-/* ---- drawing pad ----------------------------------------------------- */
-
-.pad-wrap {
-  position: relative;
-  /* Holding a finger still while drawing must not select the letter shown on
-     the pad or open the long-press menu. */
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-  aspect-ratio: 1;
-  border: 1px solid var(--hair);
-  border-radius: 18px;
-  background:
-    linear-gradient(var(--hair), var(--hair)) 0 30% / 100% 1px no-repeat,
-    linear-gradient(var(--faint), var(--faint)) 0 68% / 100% 1px no-repeat,
-    radial-gradient(circle, var(--hair) 1px, transparent 1.5px) 0 0 / 24px 24px,
-    var(--surface);
-  overflow: hidden;
-}
-
-.pad-wrap canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  touch-action: none;
-  cursor: crosshair;
-}
-
-.pad-letter {
-  position: absolute;
-  top: 10px;
-  left: 16px;
-  font-family: var(--serif);
-  font-size: 44px;
-  line-height: 1;
-  color: var(--faint);
-  pointer-events: none;
-}
-
-.pad-hint {
-  position: absolute;
-  inset: auto 0 18px;
-  margin: 0;
-  text-align: center;
-  font-size: 14px;
-  color: var(--muted);
-  pointer-events: none;
-}
-
-.pad-letter.swap {
-  animation: letter-in 200ms var(--ease-out);
-}
-
-@keyframes letter-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
-
-.pad-hint b {
-  font-family: var(--mono);
-  font-weight: 400;
-  color: var(--ink);
-}
-
-.guess {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin: -4px 0 0;
-  /* Its room is kept while hidden, so the buttons below never jump when it
-     appears after the pen lifts. It fades in, and goes at once. */
-  min-height: 34px;
-  font-size: 14px;
-  color: var(--muted);
-  transition: opacity 150ms var(--ease-out);
-}
-
-.guess[hidden] {
-  display: flex;
-  visibility: hidden;
-  opacity: 0;
-  transition: none;
-}
-
-.guess b {
-  font-family: var(--serif);
-  font-size: 20px;
-  font-weight: 400;
-  line-height: 1;
-  color: var(--ink);
-}
-
-/* The alternatives are single characters, set in the serif so l, I and 1 differ. */
-.guess button {
-  min-width: 34px;
-  height: 34px;
-  padding: 0 8px;
-  border: 1px solid var(--hair);
-  border-radius: 8px;
-  background: var(--surface);
-  font-family: var(--serif);
-  font-size: 20px;
-  line-height: 1;
-  transition:
-    border-color 120ms ease,
-    transform 160ms var(--ease-out);
-}
-
-.guess button:active {
-  transform: scale(0.95);
-}
-
-.tools button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-/* Next letter is the step after drawing, so once it can be used it carries
-   the weight. */
-.tools #next:not(:disabled) {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
-}
-
-/* Start over throws away every letter, so a little space keeps it from
-   being hit when reaching for Clear letter. On a phone the row wraps, and
-   the gap would only indent it. */
-@media (min-width: 480px) {
-  .tools #reset {
-    margin-left: 16px;
-  }
-}
-
-.tools {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.tools button,
-.more {
-  padding: 7px 14px;
-  border: 1px solid var(--hair);
-  border-radius: 999px;
-  background: var(--surface);
-  font-size: 13px;
-}
-
-.tools button,
-.more,
-.seg button {
-  transition:
-    background 120ms ease,
-    border-color 120ms ease,
-    color 120ms ease,
-    transform 160ms var(--ease-out);
-}
-
-.tools button:active,
-.more:active,
-.seg button:active {
-  transform: scale(0.97);
-}
-
 .keys {
-  margin: -4px 0 0;
-  font-size: 12px;
+  margin: 0;
+  font-size: 13px;
   color: var(--muted);
 }
 
 kbd {
-  font-family: var(--mono);
-  font-size: 11px;
-  padding: 1px 5px;
-  border: 1px solid var(--hair);
-  border-radius: 4px;
+  font-family: var(--text);
+  font-size: 12px;
+  padding: 1px 6px;
+  border-radius: 5px;
   background: var(--surface);
 }
 
 .peek {
   display: none;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--ink);
   text-decoration: underline 2px var(--accent);
   text-underline-offset: 4px;
@@ -455,20 +472,46 @@ kbd {
   }
 }
 
-/* ---- filters --------------------------------------------------------- */
+/* ---- results header and filters -------------------------------------- */
 
-/* The filters act on the results, so they sit in the results' header, above
-   the fold: one row of three groups, set apart by the wider gap between them. */
+.results-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-bottom: 22px;
+}
+
+.results-head h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 40px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.results-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
 .filters {
   display: flex;
   flex-wrap: wrap;
   flex-basis: 100%;
-  gap: 8px 16px;
-  margin-top: 10px;
+  gap: 8px 20px;
+  margin-top: 12px;
 }
 
-.filters .seg {
-  padding-top: 0;
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--control-radius);
+  background: var(--surface);
 }
 
 .seg[hidden],
@@ -476,114 +519,53 @@ kbd {
   display: none;
 }
 
-.filters .seg button {
-  padding-inline: 10px;
-}
-
-.seg {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding-top: 8px;
-}
-
 .seg button {
-  padding: 5px 11px;
-  border: 1px solid var(--hair);
-  border-radius: 999px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: var(--control-radius);
   background: transparent;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
+}
+
+/* Hide: toggles, not a choice of one. "Hide" names the group, and a
+   pressed style is filled like a chosen filter. */
+.seg.hide > span {
+  align-self: center;
+  padding: 0 4px 0 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.seg button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--ground);
 }
 
 .seg button[aria-checked='true'] {
   background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
+  color: var(--ground);
 }
 
-/* ---- results --------------------------------------------------------- */
-
-.results-head {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  margin-bottom: 18px;
-}
-
-.results-head h2 {
-  margin: 0;
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: 34px;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-}
-
-.results-head p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-}
+/* ---- result cards ---------------------------------------------------- */
 
 .grid {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+  gap: 12px;
 }
 
 .card {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 14px 16px 14px;
-  border: 1px solid var(--hair);
-  border-radius: 16px;
-  background: var(--surface);
-  transition: border-color 160ms ease;
-}
-
-.card.best {
-  grid-column: span 2;
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-
-.card.best .rank {
-  color: var(--accent-ink);
-  font-weight: 600;
-}
-
-.card.best .fit {
-  width: 64px;
-  height: 64px;
-}
-
-.card.best .specimen {
-  height: 132px;
-  font-size: 118px;
-  line-height: 132px;
-}
-
-.card.best .specimen[data-len='1'] {
-  font-size: 132px;
-}
-
-.card.best .specimen[data-len='3'] {
-  font-size: 96px;
-}
-
-.card.best .name {
-  font-size: 18px;
-}
-
-.card.best .sample {
-  font-size: calc(22px * var(--fit, 1));
-  -webkit-line-clamp: 1;
+  padding: 16px 18px;
+  border-radius: var(--card-radius);
+  background: var(--raised);
+  transition: background 160ms ease;
 }
 
 .card-top {
@@ -594,7 +576,7 @@ kbd {
 }
 
 .rank {
-  font-size: 12px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
@@ -604,21 +586,7 @@ kbd {
   height: 46px;
   margin-top: -4px;
   border-radius: 8px;
-  background: var(--paper);
-}
-
-/* The best match is two columns wide: there is room to show the comparison
-   that earned it at a size you can read. */
-.card.best {
-  container-type: inline-size;
-}
-
-@container (min-width: 520px) {
-  .card.best .fit {
-    width: 150px;
-    height: 150px;
-    margin-top: -2px;
-  }
+  background: var(--fit-ground, var(--ground));
 }
 
 .fit .g {
@@ -626,7 +594,7 @@ kbd {
 }
 
 .fit .q {
-  fill: var(--accent);
+  fill: var(--mark, var(--accent));
 }
 
 .specimen {
@@ -635,11 +603,8 @@ kbd {
   font-size: 78px;
   line-height: 96px;
   white-space: nowrap;
-  /* Clip sideways only, so a tall letter shrunk by --fit keeps its top. */
   overflow: hidden;
   overflow: clip visible;
-  /* --fit shrinks fonts whose letters stand taller than their line, such as
-     Boldonse, so they are not cut off (set in main.ts once the font loads). */
   transform: scale(var(--fit, 1));
   transform-origin: left center;
   transition: opacity 260ms var(--ease-out);
@@ -653,25 +618,9 @@ kbd {
   font-size: 64px;
 }
 
-.similar {
-  display: inline-block;
-  white-space: nowrap;
-  margin-left: 4px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--ink);
-  font-size: 11px;
-  cursor: help;
-}
-
-.similar[hidden] {
-  display: none;
-}
-
 .name {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -680,8 +629,24 @@ kbd {
 
 .meta {
   margin: 2px 0 0;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
+}
+
+.similar {
+  display: inline-block;
+  white-space: nowrap;
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  cursor: help;
+}
+
+.similar[hidden] {
+  display: none;
 }
 
 .sample {
@@ -702,14 +667,14 @@ kbd {
 
 .card.failed .sample::after {
   content: ' (preview unavailable)';
-  font-family: var(--sans);
+  font-family: var(--text);
   font-size: 12px;
   color: var(--muted);
 }
 
 .also {
   margin: -4px 0 12px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
   color: var(--muted);
 }
@@ -723,19 +688,18 @@ kbd {
 }
 
 .also a {
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: var(--accent-soft);
-  text-decoration-thickness: 2px;
+  color: inherit;
+  text-decoration: underline 2px;
+  text-decoration-color: color-mix(in oklab, currentColor 30%, transparent);
   text-underline-offset: 2px;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
+  gap: 4px 16px;
   margin-top: auto;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .actions a,
@@ -752,9 +716,81 @@ kbd {
   color: var(--accent-ink);
 }
 
+/* The best match takes the whole first row: its letter large, and the
+   comparison that earned it beside it at a size you can read. */
+.card.best {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'rank fit'
+    'spec fit'
+    'name fit'
+    'meta fit'
+    'sample fit'
+    'also fit'
+    'actions fit';
+  grid-template-rows: auto auto auto auto auto auto 1fr;
+  column-gap: 28px;
+  padding: 22px 24px;
+}
+
+.card.best .card-top {
+  display: contents;
+}
+
+.card.best .rank {
+  grid-area: rank;
+  font-weight: 600;
+}
+
+.card.best .fit {
+  grid-area: fit;
+  width: 216px;
+  height: 216px;
+  margin: 0;
+  border-radius: 12px;
+}
+
+.card.best .specimen,
+.card.best .specimen[data-len] {
+  grid-area: spec;
+  height: 200px;
+  font-size: 180px;
+  line-height: 200px;
+}
+
+.card.best .specimen[data-len='3'] {
+  font-size: 128px;
+}
+
+.card.best .name {
+  grid-area: name;
+  font-size: 20px;
+}
+
+.card.best .meta {
+  grid-area: meta;
+}
+
+.card.best .sample {
+  grid-area: sample;
+  font-size: calc(24px * var(--fit, 1));
+  -webkit-line-clamp: 1;
+}
+
+.card.best .also {
+  grid-area: also;
+}
+
+.card.best .actions {
+  grid-area: actions;
+  align-self: end;
+}
+
 .more {
   display: block;
-  margin: 22px auto 0;
+  margin: 24px auto 0;
 }
 
 /* ---- footer ---------------------------------------------------------- */
@@ -762,15 +798,15 @@ kbd {
 .foot {
   max-width: 1480px;
   margin: 0 auto;
-  padding: 0 32px 40px;
-  font-size: 13px;
+  padding: 0 32px 48px;
+  font-size: 14px;
   color: var(--muted);
 }
 
 .foot p {
-  max-width: 640px;
+  max-width: 680px;
   margin: 0;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .foot a {
@@ -779,18 +815,39 @@ kbd {
 
 /* ---- narrow screens -------------------------------------------------- */
 
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   .top {
-    padding: 20px 18px 4px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'brand brand'
+      'tagline tagline'
+      'status scripts';
+    row-gap: 12px;
+    align-items: center;
+  }
+  .brand {
+    grid-area: brand;
+  }
+  .tagline {
+    grid-area: tagline;
   }
   .status {
-    margin-left: 0;
-    width: 100%;
+    grid-area: status;
+    white-space: normal;
+  }
+  .scripts {
+    grid-area: scripts;
+  }
+}
+
+@media (max-width: 900px) {
+  .top {
+    padding: 20px 18px 8px;
   }
   .layout {
-    grid-template-columns: 1fr;
-    gap: 28px;
-    padding: 14px 18px 36px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    padding: 10px 18px 40px;
   }
   .studio {
     position: static;
@@ -799,7 +856,7 @@ kbd {
     display: block;
   }
   .grid {
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
     gap: 10px;
   }
   .specimen,
@@ -808,52 +865,79 @@ kbd {
     height: 76px;
     line-height: 76px;
   }
+  .card.best {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'rank fit'
+      'spec fit'
+      'name name'
+      'meta meta'
+      'sample sample'
+      'also also'
+      'actions actions';
+    padding: 18px;
+    column-gap: 12px;
+  }
+  .card.best .fit {
+    width: 108px;
+    height: 108px;
+  }
   .card.best .specimen,
   .card.best .specimen[data-len] {
-    font-size: 92px;
-    height: 104px;
-    line-height: 104px;
+    font-size: 96px;
+    height: 112px;
+    line-height: 112px;
+  }
+  .card.best .sample {
+    font-size: calc(19px * var(--fit, 1));
+    -webkit-line-clamp: 2;
+  }
+  .results-head h2 {
+    font-size: 32px;
+  }
+  /* The three filter groups run in one row that scrolls sideways, edge to
+     edge, instead of breaking a group over two lines. */
+  .filters {
+    min-width: 0;
+    flex: 0 0 calc(100% + 36px);
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -18px;
+    padding-inline: 18px;
+  }
+  .filters::-webkit-scrollbar {
+    display: none;
+  }
+  .seg {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+  .tools {
+    gap: 6px;
+  }
+  .tools button {
+    padding-inline: 12px;
   }
   .foot {
-    padding: 0 18px 32px;
+    padding: 0 18px 36px;
   }
 }
 
-@media (max-width: 360px) {
-  .card.best {
-    grid-column: auto;
-  }
-}
-
-/* Hover only where something can hover: on a touch screen a tapped button
-   otherwise keeps its hover look until the next tap elsewhere. */
-/* Each hover leaves the chosen state alone: these rules come after the state
-   rules, so a plain :hover would win and hide the chosen pill's label. */
 @media (hover: hover) and (pointer: fine) {
-  .letters button:not([aria-pressed='true']):hover {
-    border-color: var(--faint);
-    background: var(--paper);
-  }
-  .guess button:hover {
-    border-color: var(--faint);
-  }
-  .tools button:hover,
+  .letters button:not([aria-pressed='true']):hover,
+  .guess button:hover,
+  .tools button:not(:disabled):not(#next):hover,
   .more:hover {
-    border-color: var(--faint);
-    background: var(--paper);
-  }
-  .scripts a:not([aria-current]):hover {
-    color: var(--ink);
-    border-color: var(--faint);
-  }
-  .seg button:not([aria-checked='true']):hover {
+    background: var(--hover, var(--raised));
     color: var(--ink);
   }
   .tools #next:not(:disabled):hover {
-    background: color-mix(in oklab, var(--ink) 86%, var(--paper));
+    background: var(--accent-hover, var(--accent));
   }
-  .card:not(.best):hover {
-    border-color: var(--faint);
+  .scripts a:not([aria-current]):hover,
+  .seg button:not([aria-checked='true']):not([aria-pressed='true']):hover {
+    color: var(--ink);
   }
   .also a:hover,
   .actions a:hover,
@@ -862,7 +946,6 @@ kbd {
   }
 }
 
-/* Press feedback for links and text buttons, which have no other. */
 .also a:active,
 .actions a:active,
 .actions button:active,
@@ -870,8 +953,6 @@ kbd {
   color: var(--accent-ink);
 }
 
-/* Bigger touch targets without moving anything: an invisible area around
-   small controls, reaching at most half-way into the gap beside them. */
 @media (pointer: coarse) {
   .seg button,
   .tools button,
@@ -897,8 +978,6 @@ kbd {
   .more::before {
     inset: -7px;
   }
-  /* Card links are 15px of text. When they wrap to two rows, the rows get
-     the same 14px apart as the links in a row, and each area takes half. */
   .actions {
     row-gap: 14px;
   }
@@ -908,8 +987,6 @@ kbd {
   }
 }
 
-/* Reduced motion keeps fades and colour changes, which help, and drops
-   everything that moves or grows. Card glides stop in main.ts. */
 @media (prefers-reduced-motion: reduce) {
   .letters button:active,
   .guess button:active,
@@ -927,5 +1004,72 @@ kbd {
 @keyframes fade {
   from {
     opacity: 0;
+  }
+}
+
+/* ---- the best match, and the serif where letters are named ---------- */
+
+.brand {
+  font-size: 54px;
+  letter-spacing: -0.015em;
+}
+
+.brand em {
+  font-style: italic;
+  color: var(--accent-ink);
+}
+
+.results-head h2 {
+  font-size: 46px;
+}
+
+.guess b,
+.guess button,
+.pad-letter {
+  font-family: var(--display);
+}
+
+/* The best match: the page's black as a field, its letters in the grey,
+   the comparison on a grey square so both colours of dots read. */
+.card.best {
+  --ink: var(--grey);
+  --muted: color-mix(in oklab, var(--grey) 72%, var(--black));
+  --surface: color-mix(in oklab, var(--black) 80%, var(--grey));
+  --accent-ink: color-mix(in oklab, var(--red) 72%, white);
+  background: var(--black);
+  color: var(--grey);
+}
+
+.card.best .rank {
+  color: color-mix(in oklab, var(--red) 72%, white);
+  font-size: 14px;
+}
+
+.card.best .fit {
+  background: color-mix(in oklab, var(--black) 84%, var(--grey));
+}
+
+.card.best .fit .g {
+  fill: color-mix(in oklab, var(--green) 85%, white);
+}
+
+@media (prefers-color-scheme: dark) {
+  /* On a black page the field becomes the grey, and its letters the black. */
+  .card.best {
+    --ink: var(--black);
+    --muted: color-mix(in oklab, var(--black) 72%, var(--grey));
+    --surface: color-mix(in oklab, var(--grey) 70%, white);
+    --accent-ink: color-mix(in oklab, var(--red) 62%, var(--black));
+    background: var(--grey);
+    color: var(--black);
+  }
+  .card.best .rank {
+    color: color-mix(in oklab, var(--red) 62%, var(--black));
+  }
+  .card.best .fit {
+    background: color-mix(in oklab, var(--grey) 55%, white);
+  }
+  .card.best .fit .g {
+    fill: var(--green);
   }
 }

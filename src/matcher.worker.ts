@@ -3,6 +3,7 @@
 // file is fetched the first time that letter is drawn, copied into wasm
 // memory, and scored there on every change to its drawing.
 import { detect, loadRefs, type Refs } from './detect-core';
+import { STYLE_TAGS } from './style-tags';
 import type {
   Category,
   DetectRequest,
@@ -10,6 +11,7 @@ import type {
   FontIndex,
   LetterQuery,
   Match,
+  StyleTag,
   SearchRequest,
   WeightBucket,
   WorkerMessage,
@@ -43,6 +45,8 @@ const files = new Map<string, Promise<Uint8Array>>();
 /** Last scores per character, reused while its drawing is unchanged. */
 const cache = new Map<string, { version: number; scores: Float32Array; query: number[] }>();
 let weightBucket: WeightBucket[] = [];
+/** Each font's Google Fonts style tags, for leaving styles out. */
+let tagsOf: StyleTag[][] = [];
 let groupOf: string[] = [];
 
 /**
@@ -92,6 +96,8 @@ const ready = (async () => {
   const q2 = strokes[Math.floor((2 * strokes.length) / 3)];
   groupOf = index.fonts.map((f) => groupKey(f.family));
   weightBucket = index.fonts.map((f) => (f.stroke < q1 ? 'light' : f.stroke < q2 ? 'regular' : 'bold'));
+  const tagged = Object.entries(STYLE_TAGS).map(([tag, families]) => [tag as StyleTag, new Set(families)] as const);
+  tagsOf = index.fonts.map((f) => tagged.filter(([, families]) => families.has(f.family)).map(([tag]) => tag));
 
   // A nudge of up to 2% toward widely used families, so that among
   // near-identical shapes the familiar one comes first.
@@ -182,6 +188,7 @@ async function search(req: SearchRequest) {
     if (req.category !== 'all' && f.category !== (req.category as Category)) continue;
     if (req.weight !== 'all' && weightBucket[i] !== req.weight) continue;
     if (req.style !== 'all' && f.style !== req.style) continue;
+    if (req.hide.length && tagsOf[i].some((t) => req.hide.includes(t))) continue;
     combined[i] = scored.length ? (combined[i] / scored.length) * popularityBias[i] : popularityBias[i];
     order.push(i);
   }

@@ -43,8 +43,13 @@ export interface SearchRequest {
   category: Category | 'all';
   weight: WeightBucket | 'all';
   style: FontStyle | 'all';
+  /** Styles to leave out, by Google Fonts' own tags. */
+  hide: StyleTag[];
   limit: number;
 }
+
+/** Google Fonts style tags a visitor can leave out of the results. */
+export type StyleTag = 'pixel' | 'techno' | 'geometric';
 
 /** Tells the worker which script's data folder to read (`''` or `deva/`). */
 export interface InitRequest {

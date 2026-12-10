@@ -1,7 +1,8 @@
 import { lookalikesFor } from './lookalikes';
 import { Pad, packStrokes, type Stroke } from './pad';
 import { SCRIPT } from './script';
-import type { Category, DetectRequest, FontIndex, InitRequest, FontInfo, FontStyle, Match, SearchRequest, WeightBucket, WorkerMessage } from './types';
+import { STYLE_TAGS } from './style-tags';
+import type { Category, DetectRequest, FontIndex, InitRequest, FontInfo, FontStyle, Match, SearchRequest, StyleTag, WeightBucket, WorkerMessage } from './types';
 
 const PAGE = 48;
 const CATEGORIES: [Category | 'all', string][] = [
@@ -22,6 +23,11 @@ const STYLES: [FontStyle | 'all', string][] = [
   ['normal', 'Upright'],
   ['italic', 'Italic'],
   ['all', 'Both'],
+];
+const HIDES: [StyleTag, string][] = [
+  ['pixel', 'Pixel'],
+  ['techno', 'Techno'],
+  ['geometric', 'Geometric'],
 ];
 const CATEGORY_LABEL: Record<Category, string> = {
   'sans-serif': 'Sans serif',
@@ -61,6 +67,7 @@ let detectFor: { key: string; version: number } | null = null;
 let category: Category | 'all' = 'all';
 let weight: WeightBucket | 'all' = 'all';
 let style: FontStyle | 'all' = 'normal';
+const hide = new Set<StyleTag>();
 let limit = PAGE;
 let requestId = 0;
 let lastShown = 0;
@@ -107,6 +114,7 @@ function search() {
     category,
     weight,
     style,
+    hide: [...hide],
     limit,
   };
   worker.postMessage(req);
@@ -654,6 +662,11 @@ function hideEmptyFilters(idx: FontIndex) {
     if (value !== 'all') ($('category').children[i] as HTMLElement).hidden = !categories.has(value);
   });
   $('style').hidden = !idx.fonts.some((f) => f.style === 'italic');
+  // A style toggle shows only where some font here carries that style.
+  const families = new Set(idx.fonts.map((f) => f.family));
+  const present = HIDES.map(([tag]) => STYLE_TAGS[tag].some((f) => families.has(f)));
+  for (const [i, b] of [...$('hide').querySelectorAll('button')].entries()) b.hidden = !present[i];
+  $('hide').hidden = !present.some(Boolean);
 }
 
 function buildSeg<T extends string>(id: string, options: [T, string][], get: () => T, set: (v: T) => void) {
@@ -670,6 +683,25 @@ function buildSeg<T extends string>(id: string, options: [T, string][], get: () 
       search();
     });
     b.setAttribute('aria-checked', String(value === get()));
+    wrap.append(b);
+  }
+}
+
+/** Style toggles: each one leaves a style out of the results while pressed. */
+function buildHide() {
+  const wrap = $('hide');
+  for (const [value, label] of HIDES) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => {
+      if (hide.has(value)) hide.delete(value);
+      else hide.add(value);
+      b.setAttribute('aria-pressed', String(hide.has(value)));
+      limit = PAGE;
+      search();
+    });
     wrap.append(b);
   }
 }
@@ -735,3 +767,4 @@ setActive('');
 buildSeg('category', CATEGORIES, () => category, (v) => (category = v));
 buildSeg('weight', WEIGHTS, () => weight, (v) => (weight = v));
 buildSeg('style', STYLES, () => style, (v) => (style = v));
+buildHide();

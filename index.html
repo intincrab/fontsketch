@@ -24,19 +24,7 @@
     <meta name="twitter:image:alt" content="The Fontsketch wordmark beside a hand-drawn g traced over the outline of David Libre, its closest match." />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111314'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='22' text-anchor='middle' fill='%23b6bfc1'%3Eg%3C/text%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <!-- Redesign preview: ?look=a|b|c picks a look and keeps it for the visit. -->
-    <script>
-      (function () {
-        var q = new URLSearchParams(location.search).get('look');
-        if (q) sessionStorage.setItem('look', q);
-        var look = q || sessionStorage.getItem('look');
-        if (look && /^[abc]$/.test(look)) {
-          document.write('<link rel="stylesheet" href="/src/looks/base.css"><link rel="stylesheet" href="/src/looks/' + look + '.css">');
-        } else {
-          document.write('<link rel="stylesheet" href="/src/style.css">');
-        }
-      })();
-    </script>
+    <link rel="stylesheet" href="/src/style.css" />
     <!-- Vercel Web Analytics: cookieless page views, served from this domain -->
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -89,6 +77,7 @@
             <div class="seg" id="category" role="radiogroup" aria-label="Category"></div>
             <div class="seg" id="weight" role="radiogroup" aria-label="Stroke weight"></div>
             <div class="seg" id="style" role="radiogroup" aria-label="Upright or italic"></div>
+            <div class="seg hide" id="hide" role="group" aria-label="Hide styles"><span>Hide</span></div>
           </div>
         </div>
         <ol class="grid" id="grid"></ol>
