@@ -68,11 +68,30 @@ html {
   color: var(--ink);
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
+  /* Every control has its own :active state, so the grey tap flash goes. */
+  -webkit-tap-highlight-color: transparent;
+  /* No font inflation when a phone turns to landscape. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
+  /* The smallest viewport, so the page never starts taller than the screen. */
+  min-height: 100svh;
+}
+
+/* Taps fire at once (no double-tap-zoom wait), and holding a button does not
+   select its label. Text that is content stays selectable. */
+button,
+a {
+  touch-action: manipulation;
+}
+
+button {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 button {
@@ -171,11 +190,6 @@ button {
   transform: scale(0.92);
 }
 
-.letters button:hover {
-  border-color: var(--faint);
-  background: var(--paper);
-}
-
 .letters button[aria-pressed='true'] {
   background: var(--ink);
   border-color: var(--ink);
@@ -204,6 +218,11 @@ button {
 
 .pad-wrap {
   position: relative;
+  /* Holding a finger still while drawing must not select the letter shown on
+     the pad or open the long-press menu. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
   aspect-ratio: 1;
   border: 1px solid var(--hair);
   border-radius: 18px;
@@ -311,10 +330,6 @@ button {
     transform 120ms ease;
 }
 
-.guess button:hover {
-  border-color: var(--faint);
-}
-
 .guess button:active {
   transform: scale(0.92);
 }
@@ -347,12 +362,6 @@ button {
     border-color 120ms ease,
     color 120ms ease,
     transform 120ms ease;
-}
-
-.tools button:hover,
-.more:hover {
-  border-color: var(--faint);
-  background: var(--paper);
 }
 
 .tools button:active,
@@ -416,10 +425,6 @@ kbd {
   color: var(--muted);
 }
 
-.seg button:hover {
-  color: var(--ink);
-}
-
 .seg button[aria-checked='true'] {
   background: var(--ink);
   border-color: var(--ink);
@@ -469,10 +474,6 @@ kbd {
   border-radius: 16px;
   background: var(--surface);
   transition: border-color 160ms ease;
-}
-
-.card:hover {
-  border-color: var(--faint);
 }
 
 .card.best {
@@ -642,10 +643,6 @@ kbd {
   text-underline-offset: 2px;
 }
 
-.also a:hover {
-  color: var(--accent-ink);
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -662,11 +659,6 @@ kbd {
   color: var(--muted);
   text-decoration: none;
   white-space: nowrap;
-}
-
-.actions a:hover,
-.actions button:hover {
-  color: var(--accent-ink);
 }
 
 .actions button.done {
@@ -743,6 +735,80 @@ kbd {
 @media (max-width: 360px) {
   .card.best {
     grid-column: auto;
+  }
+}
+
+/* Hover only where something can hover: on a touch screen a tapped button
+   otherwise keeps its hover look until the next tap elsewhere. */
+@media (hover: hover) and (pointer: fine) {
+  .letters button:hover {
+    border-color: var(--faint);
+    background: var(--paper);
+  }
+  .guess button:hover {
+    border-color: var(--faint);
+  }
+  .tools button:hover,
+  .more:hover {
+    border-color: var(--faint);
+    background: var(--paper);
+  }
+  .seg button:hover {
+    color: var(--ink);
+  }
+  .card:hover {
+    border-color: var(--faint);
+  }
+  .also a:hover,
+  .actions a:hover,
+  .actions button:hover {
+    color: var(--accent-ink);
+  }
+}
+
+/* Press feedback for links and text buttons, which have no other. */
+.also a:active,
+.actions a:active,
+.actions button:active,
+.foot a:active {
+  color: var(--accent-ink);
+}
+
+/* Bigger touch targets without moving anything: an invisible area around
+   small controls, reaching at most half-way into the gap beside them. */
+@media (pointer: coarse) {
+  .seg button,
+  .tools button,
+  .more,
+  .actions a,
+  .actions button {
+    position: relative;
+  }
+  .seg button::before,
+  .tools button::before,
+  .more::before,
+  .actions a::before,
+  .actions button::before {
+    content: '';
+    position: absolute;
+  }
+  .seg button::before {
+    inset: -3px;
+  }
+  .tools button::before {
+    inset: -4px;
+  }
+  .more::before {
+    inset: -7px;
+  }
+  /* Card links are 15px of text. When they wrap to two rows, the rows get
+     the same 14px apart as the links in a row, and each area takes half. */
+  .actions {
+    row-gap: 14px;
+  }
+  .actions a::before,
+  .actions button::before {
+    inset: -7px;
   }
 }
 
