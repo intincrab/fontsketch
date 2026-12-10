@@ -79,6 +79,7 @@ export const LOOKALIKES: Record<string, LookalikeEntry> = {
   'Public Sans': entry('based', FRANKLIN),
   Oswald: entry('based', ALTERNATE_GOTHIC),
   Anton: entry('substitute', system('Impact', 'Impact_(typeface)')),
+  'Bebas Neue': entry('substitute', paid('Knockout', '', 'https://www.typography.com/fonts/knockout/overview')),
   Michroma: entry('based', paid('Eurostile', 'Eurostile')),
   // Codeberg: built on Datto's D-DIN, an open version of the German road-sign letters.
   'FOSS DIN': entry('based', paid('DIN 1451', 'DIN_1451')),
