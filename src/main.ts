@@ -176,6 +176,16 @@ const fontLoads = new Map<string, Promise<void>>();
 
 /** The page's name for a font file: upright and italic load as separate faces. */
 const faceKey = (f: FontInfo) => (f.style === 'italic' ? `${f.id}-italic` : f.id);
+const WEIGHT_NAME: Record<number, string> = {
+  100: 'Thin',
+  200: 'Extra Light',
+  300: 'Light',
+  500: 'Medium',
+  600: 'Semibold',
+  700: 'Bold',
+  800: 'Extra Bold',
+  900: 'Black',
+};
 const fontName = (f: FontInfo) => (f.style === 'italic' ? `${f.family} Italic` : f.family);
 
 function loadFont(f: FontInfo): Promise<void> {
@@ -239,6 +249,72 @@ function fitFor(f: FontInfo): Fit {
   return fit;
 }
 
+// The big letter sits on the same baseline in every card, whatever room the
+// font keeps above and below its letters, and shrinks only when its ink
+// would leave the box (a tall script capital would run into the label).
+interface Ink {
+  /** The font's line box above and below the baseline, in em. */
+  up: number;
+  down: number;
+  /** The specimen's ink above and below the baseline, in em. */
+  inkUp: number;
+  inkDown: number;
+}
+const inks = new Map<string, Ink>();
+
+function inkFor(f: FontInfo, text: string): Ink | null {
+  const key = `${faceKey(f)}|${text}`;
+  let ink = inks.get(key);
+  if (!ink) {
+    measureCtx ??= document.createElement('canvas').getContext('2d');
+    if (!measureCtx) return null;
+    measureCtx.font = `${f.style} ${f.weight} 100px "fs-${faceKey(f)}"`;
+    const m = measureCtx.measureText(text);
+    ink = {
+      up: m.fontBoundingBoxAscent / 100,
+      down: m.fontBoundingBoxDescent / 100,
+      inkUp: m.actualBoundingBoxAscent / 100,
+      inkDown: m.actualBoundingBoxDescent / 100,
+    };
+    inks.set(key, ink);
+  }
+  return ink;
+}
+
+/** Baseline at three quarters of the box; a little air kept at both edges. */
+const BASELINE = 0.76;
+const AIR = 0.03;
+
+function placeSpecimen(li: HTMLLIElement) {
+  const f = cardFonts.get(li);
+  const el = li.querySelector<HTMLElement>('.specimen');
+  if (!f || !el || li.classList.contains('pending') || li.classList.contains('failed')) return;
+  const ink = inkFor(f, el.textContent ?? '');
+  const size = parseFloat(getComputedStyle(el).fontSize);
+  if (!ink || !size || !el.clientHeight || !(ink.up + ink.down)) return;
+  const box = el.clientHeight / size; // em
+  const base = BASELINE * box;
+  const air = AIR * box;
+  let scale = 1;
+  if (ink.inkUp > 0) scale = Math.min(scale, (base - air) / ink.inkUp);
+  if (ink.inkDown > 0) scale = Math.min(scale, (box - air - base) / ink.inkDown);
+  scale = Math.max(0.4, scale);
+  // Where the line box puts the baseline on its own, then the shift to ours.
+  const natural = (box - (ink.up + ink.down)) / 2 + ink.up;
+  el.style.setProperty('--spec-s', scale.toFixed(3));
+  el.style.setProperty('--spec-y', `${(base - scale * natural).toFixed(3)}em`);
+}
+
+let placeQueued = false;
+addEventListener('resize', () => {
+  if (placeQueued) return;
+  placeQueued = true;
+  requestAnimationFrame(() => {
+    placeQueued = false;
+    for (const li of $('grid').children) placeSpecimen(li as HTMLLIElement);
+  });
+});
+
 function showFont(li: HTMLLIElement, f: FontInfo) {
   loadFont(f).then(
     () => {
@@ -246,6 +322,7 @@ function showFont(li: HTMLLIElement, f: FontInfo) {
       if (fit.scale < 1) li.style.setProperty('--fit', fit.scale.toFixed(3));
       if (fit.line) li.style.setProperty('--line', fit.line.toFixed(2));
       li.classList.remove('pending');
+      placeSpecimen(li);
     },
     () => li.classList.replace('pending', 'failed'),
   );
@@ -360,7 +437,9 @@ function makeCard(font: number): HTMLLIElement {
 
   const meta = document.createElement('p');
   meta.className = 'meta';
-  meta.textContent = `${CATEGORY_LABEL[f.category]} · ${f.weight}`;
+  // Every face is shown at its regular weight unless the filter chose another,
+  // so the weight is worth saying only when it isn't Regular.
+  meta.textContent = f.weight === 400 ? CATEGORY_LABEL[f.category] : `${CATEGORY_LABEL[f.category]} · ${WEIGHT_NAME[f.weight] ?? f.weight}`;
   const similar = document.createElement('span');
   similar.className = 'similar';
   similar.hidden = true;
@@ -482,7 +561,8 @@ function showResults(matches: Match[], total: number, complete: boolean, query: 
     }
     const best = i === 0 && used.length > 0;
     li.classList.toggle('best', best);
-    li.querySelector('.rank')!.textContent = best ? 'Best match' : String(i + 1);
+    // The list order already says the rank; only the first card gets a label.
+    li.querySelector('.rank')!.textContent = best ? 'Best match' : '';
     const specimen = li.querySelector<HTMLElement>('.specimen')!;
     if (specimen.textContent !== specimenText) specimen.textContent = specimenText;
     specimen.dataset.len = String(Math.min(specimenText.length, 3));
@@ -504,6 +584,8 @@ function showResults(matches: Match[], total: number, complete: boolean, query: 
     return li;
   });
   $('grid').replaceChildren(...items);
+  // The best card's box is larger, and the letter may have changed.
+  for (const li of items) placeSpecimen(li);
   glide(before, items);
 
   $('more').hidden = complete;
@@ -624,6 +706,9 @@ function syncLetterUi() {
   else hint.textContent = 'Draw any letter here';
   $('pad').setAttribute('aria-label', active ? `Drawing pad for the letter ${active}` : 'Drawing pad: draw any letter');
   $<HTMLButtonElement>('next').disabled = empty;
+  // Nothing on the pad: nothing to undo or clear.
+  $<HTMLButtonElement>('undo').disabled = empty;
+  $<HTMLButtonElement>('clear').disabled = empty;
 }
 
 // Latin's buttons are in index.html, so the picker has its height before this
