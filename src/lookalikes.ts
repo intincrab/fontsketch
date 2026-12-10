@@ -81,6 +81,7 @@ export const LOOKALIKES: Record<string, LookalikeEntry> = {
   Anton: entry('substitute', system('Impact', 'Impact_(typeface)')),
   'Bebas Neue': entry('substitute', paid('Knockout', '', 'https://www.typography.com/fonts/knockout/overview')),
   Michroma: entry('based', paid('Eurostile', 'Eurostile')),
+  Balthazar: entry('based', paid('Copperplate Gothic', 'Copperplate_Gothic')),
   // Codeberg: built on Datto's D-DIN, an open version of the German road-sign letters.
   'FOSS DIN': entry('based', paid('DIN 1451', 'DIN_1451')),
   Cinzel: entry('substitute', TRAJAN),
@@ -117,7 +118,12 @@ export const LOOKALIKES: Record<string, LookalikeEntry> = {
   'Open Sans': entry('substitute', system('Segoe UI', 'Segoe')),
   'Nunito Sans': entry('substitute', paid('Avenir', 'Avenir_(typeface)')),
   'Source Sans 3': entry('substitute', paid('Myriad', 'Myriad_(typeface)')),
-  Arvo: entry('substitute', paid('Rockwell', 'Rockwell_(typeface)')),
+  Arvo: entry(
+    'substitute',
+    paid('Rockwell', 'Rockwell_(typeface)'),
+    paid('Memphis', 'Memphis_(typeface)'),
+    paid('Stymie', 'List_of_American_Type_Founders_typefaces'),
+  ),
 };
 
 const RELATION_TEXT: Record<Relation, string> = {
