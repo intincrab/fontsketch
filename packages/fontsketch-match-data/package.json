@@ -1,0 +1,14 @@
+{
+  "name": "fontsketch-match-data",
+  "version": "0.1.0",
+  "description": "Glyph centre lines of 1,676 Google Fonts families and 346 italics, for fontsketch-match.",
+  "files": ["fonts.json", "refs.bin", "u*.bin"],
+  "scripts": {
+    "prepack": "cp ../../public/data/* . && cp ../../LICENSE ."
+  },
+  "keywords": ["font", "google-fonts", "glyphs", "fontsketch"],
+  "homepage": "https://fontsketch.intincrab.com",
+  "repository": { "type": "git", "url": "git+https://github.com/intincrab/fontsketch.git", "directory": "packages/fontsketch-match-data" },
+  "author": "Ajay Chauhan",
+  "license": "MIT"
+}

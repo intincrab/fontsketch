@@ -119,6 +119,24 @@ npm run test:rust
 npm run test:detect   # letter recognition accuracy (~5 min)
 ```
 
+## Use it in your own code
+
+The matcher is on npm as [`fontsketch-match`](packages/fontsketch-match), for
+the browser and Node:
+
+```js
+import { createMatcher } from 'fontsketch-match';
+
+const matcher = await createMatcher();
+const results = await matcher.match({ g: strokes }); // strokes: [[[x, y], ...], ...]
+console.log(results[0].font.name);
+```
+
+The glyph data is published separately as `fontsketch-match-data`. To release
+both, rebuild the data and wasm, then run `npm publish` in each folder under
+`packages/`; their `prepack` scripts copy in `public/data` and
+`public/matcher.wasm`.
+
 ## Project map
 
 ```
@@ -132,6 +150,8 @@ src/pad.ts                drawing canvas
 src/matcher.worker.ts     loads data on demand, scores, ranks, groups
 src/detect-core.ts        letter recognition (worker and test)
 src/main.ts               letters, recognition, filters, results
+packages/fontsketch-match  the npm package (matcher, types, tests)
+packages/fontsketch-match-data  the glyph data, packed for npm
 ```
 
 ## Credits
@@ -143,3 +163,7 @@ src/main.ts               letters, recognition, filters, results
 - **Type** is [Instrument Serif](https://fonts.google.com/specimen/Instrument+Serif)
   and [IBM Plex Mono](https://fonts.google.com/specimen/IBM+Plex+Mono).
 - **Strokes** are drawn with [perfect-freehand](https://github.com/steveruiz/perfect-freehand).
+
+## License
+
+MIT. The fonts and the glyph data derived from them are under their own licences (see Credits).

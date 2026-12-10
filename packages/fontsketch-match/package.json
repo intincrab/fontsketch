@@ -1,0 +1,47 @@
+{
+  "name": "fontsketch-match",
+  "version": "0.1.0",
+  "description": "Find the Google Font closest to a hand-drawn letter. The WebAssembly matcher behind fontsketch.intincrab.com, for the browser and Node.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "types": "./index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "wasm.js",
+    "README.md"
+  ],
+  "scripts": {
+    "prepack": "node build-wasm-js.mjs && cp ../../LICENSE .",
+    "test": "node test.mjs"
+  },
+  "engines": {
+    "node": ">=20.6"
+  },
+  "sideEffects": false,
+  "keywords": [
+    "font",
+    "fonts",
+    "google-fonts",
+    "font-finder",
+    "font-identification",
+    "handwriting",
+    "sketch",
+    "webassembly",
+    "wasm"
+  ],
+  "homepage": "https://fontsketch.intincrab.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/intincrab/fontsketch.git",
+    "directory": "packages/fontsketch-match"
+  },
+  "bugs": "https://github.com/intincrab/fontsketch/issues",
+  "author": "Ajay Chauhan",
+  "license": "MIT"
+}
