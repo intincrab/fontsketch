@@ -1146,22 +1146,12 @@ kbd {
   .results-head h2 {
     font-size: 32px;
   }
-  /* The three filter groups run in one row that scrolls sideways, edge to
-     edge, instead of breaking a group over two lines. */
+  /* Every filter in view: the groups wrap onto rows of their own rather
+     than scroll off the edge, where nothing showed there were more. */
   .filters {
-    min-width: 0;
-    flex: 0 0 calc(100% + 32px);
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    margin-inline: -16px;
-    padding-inline: 16px;
-  }
-  .filters::-webkit-scrollbar {
-    display: none;
+    gap: 8px 12px;
   }
   .seg {
-    flex: none;
     flex-wrap: nowrap;
   }
   .card.best .sample {
@@ -1272,8 +1262,21 @@ kbd {
   }
 }
 
-/* The narrowest phones: four tools still share one row. */
+/* The narrowest phones: four tools still share one row, and the six
+   categories one pill. */
 @media (max-width: 400px) {
+  .seg button {
+    padding-inline: 8px;
+  }
+  .seg.hide > span {
+    padding-right: 2px;
+  }
+}
+
+@media (max-width: 374px) {
+  .seg button {
+    padding-inline: 6px;
+  }
   .tools {
     gap: 6px;
   }
