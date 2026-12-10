@@ -233,6 +233,8 @@ button {
 .gh-arrow {
   position: absolute;
   overflow: visible;
+  /* An undrawn line still paints its round cap as a dot; keep it hidden. */
+  visibility: hidden;
 }
 
 .gh-arrow.down {
@@ -282,6 +284,9 @@ button {
 }
 
 @media (hover: hover) {
+  .gh:hover .gh-arrow {
+    visibility: visible;
+  }
   .gh:hover .gh-line {
     stroke-dashoffset: 0;
     transition: stroke-dashoffset 520ms cubic-bezier(0.55, 0, 0.45, 1);
@@ -297,6 +302,10 @@ button {
       opacity 220ms ease 120ms,
       translate 320ms var(--ease-out) 120ms;
   }
+}
+
+.gh:focus-visible .gh-arrow {
+  visibility: visible;
 }
 
 .gh:focus-visible .gh-arrow path {
