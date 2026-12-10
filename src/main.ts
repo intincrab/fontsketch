@@ -308,11 +308,12 @@ function makeCard(font: number): HTMLLIElement {
 
 /** "Also close to Futura (paid)": the fonts Fontsketch can't search that this one stands in for. */
 function showLookalikes(el: HTMLElement, families: string[]) {
-  const list = lookalikesFor(families);
+  const { fonts: list, why } = lookalikesFor(families);
   const key = list.map((l) => l.name).join('|');
   if (el.dataset.key === key) return;
   el.dataset.key = key;
   el.hidden = list.length === 0;
+  el.title = why.join(' ');
   const parts: (string | Node)[] = ['Also close to '];
   list.forEach((l, i) => {
     if (i) parts.push(i === list.length - 1 ? ' and ' : ', ');
@@ -321,7 +322,6 @@ function showLookalikes(el: HTMLElement, families: string[]) {
     a.target = '_blank';
     a.rel = 'noopener';
     a.textContent = l.name;
-    a.title = l.kind === 'paid' ? `${l.name} is sold by its foundry` : `${l.name} comes with Windows or macOS`;
     const item = document.createElement('span');
     item.append(a, ` (${l.kind === 'paid' ? 'paid' : 'system font'})`);
     parts.push(item);
