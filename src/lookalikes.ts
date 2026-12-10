@@ -46,7 +46,7 @@ const FF_META = paid('FF Meta', 'FF_Meta');
 
 const entry = (relation: Relation, ...fonts: Lookalike[]): LookalikeEntry => ({ relation, fonts });
 
-/** Google Fonts family → the fonts it stands in for. */
+/** Free font family (Google Fonts or Codeberg) → the fonts it stands in for. */
 export const LOOKALIKES: Record<string, LookalikeEntry> = {
   // Same widths: text set in one reflows identically in the other.
   Arimo: entry('metric', ARIAL, HELVETICA),
@@ -80,6 +80,8 @@ export const LOOKALIKES: Record<string, LookalikeEntry> = {
   Oswald: entry('based', ALTERNATE_GOTHIC),
   Anton: entry('substitute', system('Impact', 'Impact_(typeface)')),
   Michroma: entry('based', paid('Eurostile', 'Eurostile')),
+  // Codeberg: built on Datto's D-DIN, an open version of the German road-sign letters.
+  'FOSS DIN': entry('based', paid('DIN 1451', 'DIN_1451')),
   Cinzel: entry('substitute', TRAJAN),
   'Cinzel Decorative': entry('substitute', TRAJAN),
   'Marcellus SC': entry('based', TRAJAN),

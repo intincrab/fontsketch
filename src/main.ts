@@ -135,9 +135,12 @@ worker.onmessage = (e: MessageEvent<WorkerMessage>) => {
   if (msg.type === 'ready') {
     index = msg.index;
     // Families, not files: an italic is a style of a family already counted.
-    const count = `${index.fonts.filter((f) => f.style !== 'italic').length.toLocaleString()}`;
-    $('status').textContent = `${count} Google Fonts`;
-    $('foot-count').textContent = count;
+    const families = index.fonts.filter((f) => f.style !== 'italic');
+    const codeberg = families.filter((f) => f.source === 'codeberg').length;
+    const google = (families.length - codeberg).toLocaleString();
+    $('status').textContent = codeberg ? `${google} Google Fonts and ${codeberg} from Codeberg` : `${google} Google Fonts`;
+    $('foot-count').textContent = google;
+    $('foot-codeberg').textContent = String(codeberg);
     search();
     if (auto) detectLetter(); // drawn before the fonts were ready
   } else if (msg.type === 'error') {
@@ -163,9 +166,13 @@ function loadFont(f: FontInfo): Promise<void> {
   const key = faceKey(f);
   let p = fontLoads.get(key);
   if (!p) {
+    // Google Fonts come from Fontsource's CDN; the rest are hosted here.
+    const url = f.source
+      ? `${import.meta.env.BASE_URL}fonts/${key}.woff2`
+      : `https://cdn.jsdelivr.net/fontsource/fonts/${f.id}@latest/latin-${f.weight}-${f.style}.woff2`;
     const face = new FontFace(
       `fs-${key}`,
-      `url(https://cdn.jsdelivr.net/fontsource/fonts/${f.id}@latest/latin-${f.weight}-${f.style}.woff2) format("woff2")`,
+      `url(${url}) format("woff2")`,
       { weight: String(f.weight), style: f.style, display: 'swap' },
     );
     p = face.load().then((loaded) => {
@@ -234,6 +241,43 @@ function cssSnippet(f: FontInfo): string {
   );
 }
 
+function outLink(href: string, text: string, label: string): HTMLAnchorElement {
+  const a = document.createElement('a');
+  a.href = href;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.textContent = text;
+  a.setAttribute('aria-label', label);
+  return a;
+}
+
+/** Google Fonts page link and a Copy CSS button that imports from Google. */
+function googleActions(f: FontInfo): HTMLElement[] {
+  const link = outLink(
+    `https://fonts.google.com/specimen/${f.family.replace(/ /g, '+')}`,
+    'Google Fonts ↗',
+    `${fontName(f)} on Google Fonts`,
+  );
+  const copy = document.createElement('button');
+  copy.type = 'button';
+  copy.textContent = 'Copy CSS';
+  copy.setAttribute('aria-label', `Copy CSS for ${fontName(f)}`);
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(cssSnippet(f));
+      copy.textContent = 'Copied';
+      copy.classList.add('done');
+    } catch {
+      copy.textContent = 'Copy failed';
+    }
+    setTimeout(() => {
+      copy.textContent = 'Copy CSS';
+      copy.classList.remove('done');
+    }, 1400);
+  });
+  return [link, copy];
+}
+
 function makeCard(font: number): HTMLLIElement {
   const f = index!.fonts[font];
   const li = document.createElement('li');
@@ -274,30 +318,14 @@ function makeCard(font: number): HTMLLIElement {
 
   const actions = document.createElement('div');
   actions.className = 'actions';
-  const link = document.createElement('a');
-  link.href = `https://fonts.google.com/specimen/${f.family.replace(/ /g, '+')}`;
-  link.target = '_blank';
-  link.rel = 'noopener';
-  link.textContent = 'Google Fonts ↗';
-  link.setAttribute('aria-label', `${fontName(f)} on Google Fonts`);
-  const copy = document.createElement('button');
-  copy.type = 'button';
-  copy.textContent = 'Copy CSS';
-  copy.setAttribute('aria-label', `Copy CSS for ${fontName(f)}`);
-  copy.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(cssSnippet(f));
-      copy.textContent = 'Copied';
-      copy.classList.add('done');
-    } catch {
-      copy.textContent = 'Copy failed';
-    }
-    setTimeout(() => {
-      copy.textContent = 'Copy CSS';
-      copy.classList.remove('done');
-    }, 1400);
-  });
-  actions.append(link, copy);
+  if (f.source === 'codeberg') {
+    actions.append(
+      outLink(f.link!, 'Codeberg ↗', `${fontName(f)} on Codeberg`),
+      outLink(f.download!, 'Download ↗', `Download ${fontName(f)}`),
+    );
+  } else {
+    actions.append(...googleActions(f));
+  }
 
   li.append(top, specimen, name, meta, sample, also, actions);
   cardFonts.set(li, f);

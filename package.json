@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "fonts": "node scripts/fetch-fonts.mjs",
+    "fonts:codeberg": "node scripts/fetch-codeberg.mjs",
     "data": "scripts/rust.sh cargo run --release -p fontsketch-prep -- /work/fonts-cache /work/public/data && node scripts/build-refs.mjs",
     "refs": "node scripts/build-refs.mjs",
     "wasm": "scripts/build-wasm.sh",

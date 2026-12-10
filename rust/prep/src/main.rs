@@ -35,6 +35,14 @@ struct ManifestEntry {
     style: String,
     popularity: u32,
     file: String,
+    /// Where a font outside Google Fonts comes from ("codeberg"), with its
+    /// project page and a download link. Absent for Google Fonts.
+    #[serde(default)]
+    source: Option<String>,
+    #[serde(default)]
+    link: Option<String>,
+    #[serde(default)]
+    download: Option<String>,
 }
 
 fn upright() -> String {
@@ -51,6 +59,12 @@ struct FontOut {
     popularity: u32,
     /// Stroke thickness relative to letter size (from "n", else "o"/"H").
     stroke: f32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    source: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    link: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    download: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -387,6 +401,9 @@ fn main() {
                 style: m.style.clone(),
                 popularity: m.popularity,
                 stroke: (r.stroke * 1000.0).round() / 1000.0,
+                source: m.source.clone(),
+                link: m.link.clone(),
+                download: m.download.clone(),
             })
             .collect(),
     };

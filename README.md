@@ -7,7 +7,7 @@
 
 <p align="center">
   <b>Draw a letter the way you remember it. Find the font.</b><br>
-  1,676 Google Fonts, matched in your browser while you draw.
+  1,676 Google Fonts and 30 open-licensed fonts from Codeberg, matched in your browser while you draw.
 </p>
 
 <p align="center">
@@ -25,8 +25,12 @@
 - **Narrow it down.** Draw a second letter (a `g`, then an `R`) and the list
   reorders to the fonts that fit both.
 - **Italics too.** Switch the filter from Upright to Italic (or Both) to search the
-  346 italic styles.
-- **Paid fonts, by name.** Fontsketch only searches Google Fonts, but when a result is
+  349 italic styles.
+- **Free fonts beyond Google.** 30 families from Codeberg, all under the SIL Open
+  Font License, are searched alongside Google Fonts. Their cards link to the project
+  and its download instead. The list, with where each file comes from, is
+  `scripts/codeberg-fonts.json`.
+- **Paid fonts, by name.** Fontsketch only searches free fonts, but when a result is
   a known stand-in for a paid or system font (Jost for Futura, Montserrat for Gotham,
   Arimo for Arial), its card says so. The list is in `src/lookalikes.ts`; only the names
   are used, never the paid fonts themselves.
@@ -49,11 +53,14 @@ all 1,676, and Montserrat's one-storey `g` comes 1,444th.
 1. **Fonts.** `scripts/fetch-fonts.mjs` downloads one Latin TTF per Google Fonts
    family (the weight closest to 400) from Fontsource, plus its italic where it has one, with popularity from
    Google Fonts' metadata. Icon, barcode and redaction fonts and the Noto script
-   families are skipped.
+   families are skipped. `scripts/codeberg.mjs` then fetches the Codeberg fonts
+   listed in `scripts/codeberg-fonts.json` (from each repository or release) and
+   makes a small Latin WOFF2 of each for the result cards, which this site serves
+   itself.
 2. **Centre lines (Rust, `rust/prep`).** Each of `a–z A–Z 0–9 &` is rendered at
    128 px, thinned to a one-pixel line (Zhang–Suen), cleaned of the short spurs
    thinning leaves at corners, and sampled to 96 evenly spread points. Exact
-   duplicate families are dropped, leaving 1,676 upright fonts and 346 italics. The
+   duplicate families are dropped, leaving 1,706 upright fonts and 349 italics. The
    output is one file per character in `public/data` (about 380 KB each) plus
    `fonts.json`.
 3. **Matching (Rust → WebAssembly, `rust/wasm`, 37 KB).** Your strokes are
@@ -77,11 +84,11 @@ numbers below measure exactly what the site runs.
 
 **Finding the font.** The preprocessor ends with a synthetic test: 600 glyph
 centre lines, skewed, stretched, rotated by up to 5°, jittered and sometimes with a
-piece cut out, searched against all 1,676 fonts.
+piece cut out, searched against all 2,055 upright and italic fonts.
 
 | Right font first | In the top 5 | In the top 20 | Median rank |
 | :--------------: | :----------: | :-----------: | :---------: |
-|       52%        |     71%      |      85%      |      1      |
+|       51%        |     71%      |      84%      |      1      |
 
 Real drawings are rougher, so read this as a ceiling. The method reliably sorts
 structure (one- or two-storey `g`, straight or curved `R` leg, `&` styles), and a
@@ -117,6 +124,7 @@ To rebuild the data and the matcher from the fonts:
 
 ```sh
 npm run fonts         # download the fonts into fonts-cache/ (~145 MB, gitignored)
+npm run fonts:codeberg  # refresh only the Codeberg fonts (needs fontTools for the previews)
 npm run data          # build public/data and print the accuracy report (~30 s)
 npm run wasm          # build public/matcher.wasm
 npm run test:rust
@@ -160,8 +168,12 @@ packages/fontsketch-match-data  the glyph data, packed for npm
 
 ## Credits
 
-- **Fonts** belong to their authors, under the SIL Open Font License or Apache 2.0,
-  and are served to the page by [Fontsource](https://fontsource.org).
+- **Fonts** belong to their authors, under the SIL Open Font License or Apache 2.0.
+  Google Fonts are served to the page by [Fontsource](https://fontsource.org). The
+  Codeberg fonts are by Ariel Martín Pérez, Michele Casanova, pprmint., Onno van den
+  Dungen (Arcticons), Joseph Steck, Charles Nix for Datto (D-DIN, which FOSS DIN builds
+  on), Ben Busby, Gary Hammock, Idrees Hassan (Monocraft), Nikita Volchenkov and
+  Akimons; each card links to its project.
 - **Colours** are combination no. 340 from Sanzo Wada's _A Dictionary of Color
   Combinations_: neutral grey, black, peach red and sea green.
 - **Type** is [Instrument Serif](https://fonts.google.com/specimen/Instrument+Serif)

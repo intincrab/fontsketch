@@ -10,10 +10,14 @@ export interface FontInfo {
   weight: number;
   /** Upright or italic; a family with both has an entry for each. */
   style: FontStyle;
-  /** Google Fonts popularity rank (1 = most used). */
+  /** Google Fonts popularity rank (1 = most used); fonts from elsewhere follow all of them. */
   popularity: number;
   /** Stroke thickness relative to letter size. */
   stroke: number;
+  /** Set for fonts that are not on Google Fonts, with their project page and a download link. */
+  source?: 'codeberg';
+  link?: string;
+  download?: string;
 }
 
 export interface FontIndex {

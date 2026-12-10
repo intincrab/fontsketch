@@ -2,9 +2,11 @@
 // into fonts-cache/, upright and, where the family has one, italic, plus a
 // manifest the Rust preprocessor reads.
 // Sources: the Fontsource API (file list and CDN) and Google Fonts metadata
-// (popularity rank and primary script).
+// (popularity rank and primary script), then the open-licensed Codeberg fonts
+// in codeberg-fonts.json (see codeberg.mjs).
 import { mkdir, writeFile, access } from 'node:fs/promises';
 import { join } from 'node:path';
+import { fetchCodeberg } from './codeberg.mjs';
 
 const OUT = new URL('../fonts-cache/', import.meta.url).pathname;
 const CONCURRENCY = 16;
@@ -93,6 +95,8 @@ async function main() {
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));
   // Upright before italic within a family, so the upright one leads its group.
   manifest.sort((a, b) => a.popularity - b.popularity || a.id.localeCompare(b.id) || (a.style === 'italic') - (b.style === 'italic'));
+  // Codeberg fonts have no popularity rank, so they follow every Google font.
+  manifest.push(...(await fetchCodeberg(OUT)));
   await writeFile(join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 1));
   const italics = manifest.filter((m) => m.style === 'italic').length;
   console.log(`fonts: ${manifest.length} (${italics} italic, failed ${failed})`);
