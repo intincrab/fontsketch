@@ -119,7 +119,7 @@ button {
 
 .top {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
   align-items: baseline;
   column-gap: 24px;
   max-width: 1480px;
@@ -182,6 +182,31 @@ button {
 .scripts a[aria-current='page'] {
   background: var(--ink);
   color: var(--ground);
+}
+
+/* The source link: a round key the height of the script switch. */
+.gh {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: -12px;
+  border-radius: 50%;
+  align-self: center;
+  background: var(--surface);
+  color: var(--ink);
+  transition: background 140ms ease;
+}
+
+@media (hover: hover) {
+  .gh:hover {
+    background: var(--hover);
+  }
+}
+
+.gh:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 /* ---- the two columns ------------------------------------------------- */
@@ -819,7 +844,7 @@ kbd {
   .top {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      'brand brand'
+      'brand gh'
       'tagline tagline'
       'status scripts';
     row-gap: 12px;
@@ -837,6 +862,11 @@ kbd {
   }
   .scripts {
     grid-area: scripts;
+  }
+  .gh {
+    grid-area: gh;
+    justify-self: end;
+    margin-left: 0;
   }
 }
 
