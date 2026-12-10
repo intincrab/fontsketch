@@ -184,29 +184,31 @@ button {
   color: var(--ground);
 }
 
-/* The source link: a round key the height of the script switch. */
+/* The source link: the GitHub mark alone, no key around it. */
 .gh {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  margin-left: -12px;
-  border-radius: 50%;
   align-self: center;
-  background: var(--surface);
+  margin-left: -8px;
   color: var(--ink);
-  transition: background 140ms ease;
+  transition: opacity 140ms ease;
+}
+
+.gh svg {
+  width: 24px;
+  height: 24px;
 }
 
 @media (hover: hover) {
   .gh:hover {
-    background: var(--hover);
+    opacity: 0.65;
   }
 }
 
 .gh:focus-visible {
   outline: 2px solid var(--ink);
-  outline-offset: 2px;
+  outline-offset: 4px;
+  border-radius: 50%;
 }
 
 /* ---- the two columns ------------------------------------------------- */
