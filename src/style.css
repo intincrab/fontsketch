@@ -290,12 +290,19 @@ button {
   align-items: center;
   gap: 6px;
   margin: -4px 0 0;
+  /* Its room is kept while hidden, so the buttons below never jump when it
+     appears after the pen lifts. It fades in, and goes at once. */
+  min-height: 34px;
   font-size: 14px;
   color: var(--muted);
+  transition: opacity 150ms var(--ease-out);
 }
 
 .guess[hidden] {
-  display: none;
+  display: flex;
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
 }
 
 .guess b {
