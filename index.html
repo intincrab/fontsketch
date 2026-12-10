@@ -63,18 +63,17 @@
         </div>
         <a class="peek" id="peek" href="#results-title" hidden></a>
         <p class="keys">Type a letter to name your drawing · <kbd>⌘Z</kbd> undo · <kbd>Esc</kbd> clear</p>
-
-        <div class="filters">
-          <div class="seg" id="category" role="radiogroup" aria-label="Category"></div>
-          <div class="seg" id="weight" role="radiogroup" aria-label="Stroke weight"></div>
-          <div class="seg" id="style" role="radiogroup" aria-label="Upright or italic"></div>
-        </div>
       </section>
 
       <section class="results" aria-labelledby="results-title">
         <div class="results-head">
           <h2 id="results-title">Draw a letter to start</h2>
           <p id="results-sub" aria-live="polite"></p>
+          <div class="filters">
+            <div class="seg" id="category" role="radiogroup" aria-label="Category"></div>
+            <div class="seg" id="weight" role="radiogroup" aria-label="Stroke weight"></div>
+            <div class="seg" id="style" role="radiogroup" aria-label="Upright or italic"></div>
+          </div>
         </div>
         <ol class="grid" id="grid"></ol>
         <button type="button" class="more" id="more" hidden>Show more</button>

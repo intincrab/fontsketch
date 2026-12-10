@@ -338,6 +338,21 @@ button {
   cursor: default;
 }
 
+/* Next letter is the step after drawing, so once it can be used it carries
+   the weight. Start over throws everything away: quiet, and kept apart. */
+.tools #next:not(:disabled) {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.tools #reset {
+  margin-left: auto;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
 .tools {
   display: flex;
   gap: 8px;
@@ -400,12 +415,22 @@ kbd {
 
 /* ---- filters --------------------------------------------------------- */
 
+/* The filters act on the results, so they sit in the results' header, above
+   the fold: one row of three groups, set apart by the wider gap between them. */
 .filters {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-top: 6px;
-  border-top: 1px solid var(--hair);
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  gap: 8px 16px;
+  margin-top: 10px;
+}
+
+.filters .seg {
+  padding-top: 0;
+}
+
+.filters .seg button {
+  padding-inline: 10px;
 }
 
 .seg {
@@ -534,6 +559,20 @@ kbd {
   background: var(--paper);
 }
 
+/* The best match is two columns wide: there is room to show the comparison
+   that earned it at a size you can read. */
+.card.best {
+  container-type: inline-size;
+}
+
+@container (min-width: 520px) {
+  .card.best .fit {
+    width: 150px;
+    height: 150px;
+    margin-top: -2px;
+  }
+}
+
 .fit .g {
   fill: var(--dot);
 }
@@ -562,6 +601,8 @@ kbd {
 }
 
 .similar {
+  display: inline-block;
+  white-space: nowrap;
   margin-left: 4px;
   padding: 1px 6px;
   border-radius: 999px;
@@ -749,6 +790,12 @@ kbd {
     background: var(--paper);
   }
   .seg button:not([aria-checked='true']):hover {
+    color: var(--ink);
+  }
+  .tools #next:not(:disabled):hover {
+    background: color-mix(in oklab, var(--ink) 86%, var(--paper));
+  }
+  .tools #reset:hover {
     color: var(--ink);
   }
   .card:not(.best):hover {
