@@ -2,15 +2,16 @@
 // every character in about fifty widely used fonts, mixed across styles so
 // both storeys of a g, both forms of an a, script and print all appear.
 //
-// Reads public/data (fonts.json and the per-character u*.bin files) and
-// writes public/data/refs.bin:
+// Reads public/data, or the script folder given as an argument (for example
+// `deva` for public/data/deva), with its fonts.json and per-character u*.bin
+// files, and writes refs.bin there:
 //   u32 LE character count, u32 LE font count, u32 LE index of each font,
 //   then, per character in fonts.json `chars` order, a glyph file of just
 //   those fonts (u32 count, u32 points, presence bytes, glyphs).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const dir = join(import.meta.dirname, '..', 'public', 'data');
+const dir = join(import.meta.dirname, '..', 'public', 'data', process.argv[2] ?? '');
 const index = JSON.parse(readFileSync(join(dir, 'fonts.json'), 'utf8'));
 const GLYPH_BYTES = index.points * 2;
 

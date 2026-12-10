@@ -6,6 +6,7 @@ import { detect, loadRefs, type Refs } from './detect-core';
 import type {
   Category,
   DetectRequest,
+  InitRequest,
   FontIndex,
   LetterQuery,
   Match,
@@ -25,6 +26,10 @@ interface MatcherExports {
 }
 
 const base = import.meta.env.BASE_URL;
+/** Data folder of the page's script, sent by the page before anything else. */
+let dataDir = '';
+let gotDir: () => void;
+const dirSet = new Promise<void>((resolve) => (gotDir = resolve));
 const post = (m: WorkerMessage) => self.postMessage(m);
 
 let wasm: MatcherExports;
@@ -64,10 +69,11 @@ let popularityBias: Float32Array;
 const fontName = (f: FontIndex['fonts'][number]) => (f.style === 'italic' ? `${f.family} Italic` : f.family);
 
 const ready = (async () => {
+  await dirSet;
   const [module, idx, refBytes] = await Promise.all([
     WebAssembly.instantiateStreaming(fetch(`${base}matcher.wasm?v=${__DATA_VERSION__}`)),
-    fetch(`${base}data/fonts.json?v=${__DATA_VERSION__}`).then((r) => r.json() as Promise<FontIndex>),
-    fetch(`${base}data/refs.bin?v=${__DATA_VERSION__}`).then((r) => {
+    fetch(`${base}data/${dataDir}fonts.json?v=${__DATA_VERSION__}`).then((r) => r.json() as Promise<FontIndex>),
+    fetch(`${base}data/${dataDir}refs.bin?v=${__DATA_VERSION__}`).then((r) => {
       if (!r.ok) throw new Error(`reference letters: ${r.status}`);
       return r.arrayBuffer();
     }),
@@ -102,7 +108,7 @@ function loadChar(char: string): Promise<Uint8Array> {
   if (!p) {
     const slot = index.chars.indexOf(char);
     const hex = char.codePointAt(0)!.toString(16).padStart(4, '0');
-    p = fetch(`${base}data/u${hex}.bin?v=${__DATA_VERSION__}`)
+    p = fetch(`${base}data/${dataDir}u${hex}.bin?v=${__DATA_VERSION__}`)
       .then((r) => {
         if (!r.ok) throw new Error(`glyph data for "${char}": ${r.status}`);
         return r.arrayBuffer();
@@ -236,8 +242,11 @@ async function pump() {
   running = false;
 }
 
-self.onmessage = async (e: MessageEvent<SearchRequest | DetectRequest>) => {
-  if (e.data.type === 'search') {
+self.onmessage = async (e: MessageEvent<InitRequest | SearchRequest | DetectRequest>) => {
+  if (e.data.type === 'init') {
+    dataDir = e.data.dir;
+    gotDir();
+  } else if (e.data.type === 'search') {
     waiting = e.data;
     void pump();
   } else if (e.data.type === 'detect') {

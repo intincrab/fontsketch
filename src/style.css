@@ -165,11 +165,39 @@ button {
   gap: 14px;
 }
 
+/* ---- script switch --------------------------------------------------- */
+
+.scripts {
+  display: flex;
+  gap: 6px;
+}
+
+.scripts a {
+  padding: 5px 12px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: none;
+  transition:
+    background 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.scripts a[aria-current='page'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
 /* ---- letter picker --------------------------------------------------- */
 
 .letters {
   display: grid;
-  grid-template-columns: repeat(13, 1fr);
+  /* minmax(0, …): a key never widens its column, so wide Devanagari letters
+     cannot push the grid past a phone's width. */
+  grid-template-columns: repeat(13, minmax(0, 1fr));
   gap: 4px;
 }
 
@@ -186,6 +214,18 @@ button {
     background 120ms ease,
     border-color 120ms ease,
     transform 160ms var(--ease-out);
+}
+
+/* Devanagari keys: the code font has no Devanagari, and its letters need a
+   larger size than Latin ones to read at key size. Vowels, consonants and
+   digits each start a row. */
+.letters[lang='hi'] button {
+  font-family: var(--sans);
+  font-size: 16px;
+}
+
+.letters .row-start {
+  grid-column-start: 1;
 }
 
 .letters button:active {
@@ -431,6 +471,11 @@ kbd {
   padding-top: 0;
 }
 
+.seg[hidden],
+.seg button[hidden] {
+  display: none;
+}
+
 .filters .seg button {
   padding-inline: 10px;
 }
@@ -642,7 +687,7 @@ kbd {
 .sample {
   margin: 10px 0 12px;
   font-size: calc(17px * var(--fit, 1));
-  line-height: calc(1.3 / var(--fit, 1));
+  line-height: calc(var(--line, 1.3) / var(--fit, 1));
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -796,6 +841,10 @@ kbd {
   .more:hover {
     border-color: var(--faint);
     background: var(--paper);
+  }
+  .scripts a:not([aria-current]):hover {
+    color: var(--ink);
+    border-color: var(--faint);
   }
   .seg button:not([aria-checked='true']):hover {
     color: var(--ink);

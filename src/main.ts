@@ -1,6 +1,7 @@
 import { lookalikesFor } from './lookalikes';
 import { Pad, packStrokes, type Stroke } from './pad';
-import type { Category, DetectRequest, FontIndex, FontInfo, FontStyle, Match, SearchRequest, WeightBucket, WorkerMessage } from './types';
+import { SCRIPT } from './script';
+import type { Category, DetectRequest, FontIndex, InitRequest, FontInfo, FontStyle, Match, SearchRequest, WeightBucket, WorkerMessage } from './types';
 
 const PAGE = 48;
 const CATEGORIES: [Category | 'all', string][] = [
@@ -36,7 +37,6 @@ const CSS_FALLBACK: Record<Category, string> = {
   handwriting: 'cursive',
   monospace: 'monospace',
 };
-const SAMPLE = 'Sphinx of black quartz, judge my vow';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -66,6 +66,7 @@ let requestId = 0;
 let lastShown = 0;
 
 const worker = new Worker(new URL('./matcher.worker.ts', import.meta.url), { type: 'module' });
+worker.postMessage({ type: 'init', dir: SCRIPT.dir } satisfies InitRequest);
 const pad = new Pad($('pad'), onDraw);
 
 function drawn(): [string, Letter][] {
@@ -138,9 +139,16 @@ worker.onmessage = (e: MessageEvent<WorkerMessage>) => {
     const families = index.fonts.filter((f) => f.style !== 'italic');
     const codeberg = families.filter((f) => f.source === 'codeberg').length;
     const google = (families.length - codeberg).toLocaleString();
-    $('status').textContent = codeberg ? `${google} Google Fonts and ${codeberg} from Codeberg` : `${google} Google Fonts`;
+    $('status').textContent =
+      SCRIPT.id === 'deva'
+        ? `${google} Google Fonts with Devanagari`
+        : codeberg
+          ? `${google} Google Fonts and ${codeberg} from Codeberg`
+          : `${google} Google Fonts`;
     $('foot-count').textContent = google;
     $('foot-codeberg').textContent = String(codeberg);
+    $('foot-codeberg-part').hidden = codeberg === 0;
+    hideEmptyFilters(index);
     search();
     if (auto) detectLetter(); // drawn before the fonts were ready
   } else if (msg.type === 'error') {
@@ -169,7 +177,7 @@ function loadFont(f: FontInfo): Promise<void> {
     // Google Fonts come from Fontsource's CDN; the rest are hosted here.
     const url = f.source
       ? `${import.meta.env.BASE_URL}fonts/${key}.woff2`
-      : `https://cdn.jsdelivr.net/fontsource/fonts/${f.id}@latest/latin-${f.weight}-${f.style}.woff2`;
+      : `https://cdn.jsdelivr.net/fontsource/fonts/${f.id}@latest/${SCRIPT.subset}-${f.weight}-${f.style}.woff2`;
     const face = new FontFace(
       `fs-${key}`,
       `url(${url}) format("woff2")`,
@@ -187,20 +195,36 @@ function loadFont(f: FontInfo): Promise<void> {
 // Some display fonts (Boldonse, for one) draw letters far taller than their
 // size: a card's fixed line would cut them off. Measure how tall the letters
 // stand once the font is in, and shrink only those fonts to a usual height.
-const fits = new Map<string, number>();
+// Devanagari's vowel signs reach well above and below the letters, and fonts
+// place them in their line very differently, so there each font's sample
+// also gets the line height that keeps all of it in view.
+interface Fit {
+  /** Scale for fonts whose letters stand taller than usual (1 = as set). */
+  scale: number;
+  /** Line height for the sample, in em; undefined keeps the stylesheet's. */
+  line?: number;
+}
+const fits = new Map<string, Fit>();
 let measureCtx: CanvasRenderingContext2D | null | undefined;
 
-function fitFor(f: FontInfo): number {
+function fitFor(f: FontInfo): Fit {
   const key = faceKey(f);
   let fit = fits.get(key);
-  if (fit === undefined) {
-    fit = 1;
+  if (!fit) {
+    fit = { scale: 1 };
     measureCtx ??= document.createElement('canvas').getContext('2d');
     if (measureCtx) {
       measureCtx.font = `${f.style} ${f.weight} 100px "fs-${key}"`;
-      const m = measureCtx.measureText('Hgjpy');
-      const ink = (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) / 100;
-      if (ink > 1.05) fit = Math.max(0.55, 1.05 / ink);
+      const m = measureCtx.measureText(SCRIPT.fitText);
+      const up = m.actualBoundingBoxAscent / 100;
+      const down = m.actualBoundingBoxDescent / 100;
+      if (up + down > SCRIPT.fitInk) fit.scale = Math.max(0.55, SCRIPT.fitInk / (up + down));
+      if (SCRIPT.id === 'deva') {
+        // A line box sits around the font's own ascent and descent: find the
+        // height at which the ink clears both its top and its bottom.
+        const skew = (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 100;
+        fit.line = Math.min(2.4, Math.max(1.5, 2 * up - skew, 2 * down + skew) + 0.08);
+      }
     }
     fits.set(key, fit);
   }
@@ -211,7 +235,8 @@ function showFont(li: HTMLLIElement, f: FontInfo) {
   loadFont(f).then(
     () => {
       const fit = fitFor(f);
-      if (fit < 1) li.style.setProperty('--fit', fit.toFixed(3));
+      if (fit.scale < 1) li.style.setProperty('--fit', fit.scale.toFixed(3));
+      if (fit.line) li.style.setProperty('--line', fit.line.toFixed(2));
       li.classList.remove('pending');
     },
     () => li.classList.replace('pending', 'failed'),
@@ -337,7 +362,9 @@ function makeCard(font: number): HTMLLIElement {
   sample.className = 'sample';
   sample.style.fontFamily = specimen.style.fontFamily;
   sample.style.fontStyle = f.style;
-  sample.textContent = SAMPLE;
+  sample.textContent = SCRIPT.sample;
+  sample.lang = SCRIPT.lang;
+  specimen.lang = SCRIPT.lang;
 
   const also = document.createElement('p');
   also.className = 'also';
@@ -363,6 +390,8 @@ function makeCard(font: number): HTMLLIElement {
 
 /** "Also close to Futura (paid)": the fonts Fontsketch can't search that this one stands in for. */
 function showLookalikes(el: HTMLElement, families: string[]) {
+  // The lookalikes are Latin designs: a Devanagari card has none to name.
+  if (SCRIPT.id !== 'latin') return;
   const { fonts: list, why } = lookalikesFor(families);
   const key = list.map((l) => l.name).join('|');
   if (el.dataset.key === key) return;
@@ -434,7 +463,7 @@ function glide(before: Map<HTMLElement, DOMRect>, items: HTMLElement[]) {
 function showResults(matches: Match[], total: number, complete: boolean, query: number[] | null, ms: number) {
   const fonts = index!.fonts;
   const used = drawn().map(([c]) => c);
-  const specimenText = used.length ? used.join('') : 'Ag';
+  const specimenText = used.length ? used.join('') : SCRIPT.starter;
   const before = measure();
 
   const items = matches.map((m, i) => {
@@ -589,12 +618,42 @@ function syncLetterUi() {
   $<HTMLButtonElement>('next').disabled = empty;
 }
 
-// The buttons are in index.html, so the picker has its height before this runs.
+// Latin's buttons are in index.html, so the picker has its height before this
+// runs; another script's replace them here, before the first paint.
 function wireLetters() {
+  if (SCRIPT.keys) {
+    const picker = $('letters');
+    picker.lang = SCRIPT.lang;
+    picker.replaceChildren(
+      ...SCRIPT.keys.flatMap((row) =>
+        [...row].map((c, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.dataset.char = c;
+          b.textContent = c;
+          if (i === 0) b.className = 'row-start';
+          return b;
+        }),
+      ),
+    );
+  }
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('.scripts a')) {
+    if (a.dataset.script === SCRIPT.id) a.setAttribute('aria-current', 'page');
+  }
   for (const b of $('letters').querySelectorAll<HTMLButtonElement>('button')) {
     b.addEventListener('click', () => selectLetter(b.dataset.char!));
   }
   syncLetterUi();
+}
+
+/** Devanagari has no monospaced or italic fonts here: hide filters that
+    would only ever show an empty list. */
+function hideEmptyFilters(idx: FontIndex) {
+  const categories = new Set(idx.fonts.map((f) => f.category));
+  CATEGORIES.forEach(([value], i) => {
+    if (value !== 'all') ($('category').children[i] as HTMLElement).hidden = !categories.has(value);
+  });
+  $('style').hidden = !idx.fonts.some((f) => f.style === 'italic');
 }
 
 function buildSeg<T extends string>(id: string, options: [T, string][], get: () => T, set: (v: T) => void) {

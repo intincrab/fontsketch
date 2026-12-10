@@ -1,9 +1,9 @@
 //! Builds the glyph data the web app searches, then measures accuracy.
 //!
-//! usage: fontsketch-prep <fonts-cache dir> <output dir>
+//! usage: fontsketch-prep <fonts-cache dir> <output dir> [latin|deva]
 //!
-//! For every family in fonts-cache/manifest.json and every character in
-//! `CHARS`: render the glyph, thin it to a one-pixel skeleton, trim short
+//! For every family in fonts-cache/manifest.json and every character of the
+//! script (`LATIN` unless `deva` is given): render the glyph, thin it to a one-pixel skeleton, trim short
 //! thinning spurs, sample `N_POINTS` points along it and write one file per
 //! character (layout in `fontsketch_core::GlyphFile`) plus fonts.json.
 
@@ -17,9 +17,46 @@ use std::collections::HashSet;
 use std::path::Path;
 use std::time::Instant;
 
-const CHARS: &str = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&";
-/// Characters whose full skeletons are kept for the accuracy test.
-const EVAL_CHARS: &str = "agRekyQf&3";
+/// The characters of one writing system and what the build needs to know
+/// about them.
+struct Script {
+    chars: &'static str,
+    /// Characters whose full skeletons are kept for the accuracy test.
+    eval: &'static str,
+    /// Telling characters: fonts with the same skeletons for all of them are duplicates.
+    sig: &'static str,
+    /// Where stroke thickness is measured, first one the font has.
+    stroke: &'static [char],
+    /// A font needs at least `min_core` of the characters in `core` (char
+    /// positions) to be useful.
+    core: std::ops::Range<usize>,
+    min_core: usize,
+}
+
+const LATIN: Script = Script {
+    chars: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&",
+    eval: "agRekyQf&3",
+    sig: "aegRQ&",
+    stroke: &['n', 'o', 'H'],
+    core: 0..26,
+    min_core: 20,
+};
+
+/// Devanagari: the eleven vowels, thirty-three consonants and ten digits that
+/// stand alone (conjuncts need text shaping, which this build does not do).
+const DEVA: Script = Script {
+    chars: "अआइईउऊऋएऐओऔकखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसह०१२३४५६७८९",
+    eval: "अकघझणधभशह५",
+    sig: "अकगझणह",
+    stroke: &['न', 'क', 'ब'],
+    core: 11..44,
+    min_core: 30,
+};
+
+/// Position of a character in a script's list (not its byte offset).
+fn char_pos(chars: &str, c: char) -> usize {
+    chars.chars().position(|x| x == c).unwrap()
+}
 /// Longest side of a rendered glyph, in pixels.
 const RENDER_PX: f32 = 128.0;
 const PAD: usize = 2;
@@ -77,7 +114,7 @@ struct Index {
 struct Rendered {
     /// Encoded sample per char (None when the font lacks it).
     glyphs: Vec<Option<Vec<u8>>>,
-    /// Normalised full skeleton clouds for EVAL_CHARS.
+    /// Normalised full skeleton clouds for the script's eval characters.
     eval: Vec<Option<Vec<Pt>>>,
     stroke: f32,
 }
@@ -253,31 +290,32 @@ fn sample(cloud: &[Pt]) -> Vec<u8> {
     out
 }
 
-fn process(path: &Path) -> Option<Rendered> {
+fn process(path: &Path, script: &Script) -> Option<Rendered> {
     let bytes = std::fs::read(path).ok()?;
     let font = FontRef::try_from_slice(&bytes).ok()?;
     let mut glyphs = Vec::new();
     let mut clouds = std::collections::HashMap::new();
     let mut strokes = std::collections::HashMap::new();
-    for c in CHARS.chars() {
+    for c in script.chars.chars() {
         match skeleton(&font, c) {
             Some((cloud, _, rel)) => {
                 glyphs.push(Some(sample(&cloud)));
                 strokes.insert(c, rel);
-                if EVAL_CHARS.contains(c) {
+                if script.eval.contains(c) {
                     clouds.insert(c, cloud);
                 }
             }
             None => glyphs.push(None),
         }
     }
-    // Indexed in EVAL_CHARS order.
-    let eval = EVAL_CHARS.chars().map(|c| clouds.remove(&c)).collect();
-    // A font missing most lowercase letters is not useful here.
-    if glyphs[..26].iter().filter(|g| g.is_some()).count() < 20 {
+    // Indexed in script.eval order.
+    let eval = script.eval.chars().map(|c| clouds.remove(&c)).collect();
+    // A font missing most of the script's letters is not useful here.
+    if glyphs[script.core.clone()].iter().filter(|g| g.is_some()).count() < script.min_core {
         return None;
     }
-    let stroke = ['n', 'o', 'H']
+    let stroke = script
+        .stroke
         .iter()
         .find_map(|c| strokes.get(c).copied())
         .unwrap_or(0.0);
@@ -327,8 +365,16 @@ fn fake_sketch(cloud: &[Pt], rng: &mut Rng) -> Vec<Pt> {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    if args.len() != 3 {
-        eprintln!("usage: fontsketch-prep <fonts-cache dir> <output dir>");
+    let script = match args.get(3).map(String::as_str) {
+        None | Some("latin") => &LATIN,
+        Some("deva") => &DEVA,
+        Some(_) => {
+            eprintln!("unknown script: use latin or deva");
+            std::process::exit(2);
+        }
+    };
+    if args.len() < 3 || args.len() > 4 {
+        eprintln!("usage: fontsketch-prep <fonts-cache dir> <output dir> [latin|deva]");
         std::process::exit(2);
     }
     let fonts_dir = Path::new(&args[1]);
@@ -343,13 +389,13 @@ fn main() {
     let t = Instant::now();
     let rendered: Vec<Option<Rendered>> = manifest
         .par_iter()
-        .map(|m| process(&fonts_dir.join(&m.file)))
+        .map(|m| process(&fonts_dir.join(&m.file), script))
         .collect();
     println!("rendered {} families in {:.1}s", manifest.len(), t.elapsed().as_secs_f32());
 
     // Keep usable fonts, dropping exact duplicates (same skeleton for a set of
     // telling letters) in favour of the more popular family listed first.
-    let sig_idx: Vec<usize> = "aegRQ&".chars().map(|c| CHARS.find(c).unwrap()).collect();
+    let sig_idx: Vec<usize> = script.sig.chars().map(|c| char_pos(script.chars, c)).collect();
     let mut seen = HashSet::new();
     let mut kept: Vec<(&ManifestEntry, Rendered)> = Vec::new();
     let (mut unusable, mut dupes) = (0, 0);
@@ -372,7 +418,7 @@ fn main() {
 
     let count = kept.len();
     let mut files: Vec<Vec<u8>> = Vec::new();
-    for (ci, c) in CHARS.chars().enumerate() {
+    for (ci, c) in script.chars.chars().enumerate() {
         let mut buf = Vec::with_capacity(8 + count * (1 + GLYPH_BYTES));
         buf.extend_from_slice(&(count as u32).to_le_bytes());
         buf.extend_from_slice(&(N_POINTS as u32).to_le_bytes());
@@ -389,7 +435,7 @@ fn main() {
         files.push(buf);
     }
     let index = Index {
-        chars: CHARS.to_string(),
+        chars: script.chars.to_string(),
         points: N_POINTS,
         fonts: kept
             .iter()
@@ -408,15 +454,15 @@ fn main() {
             .collect(),
     };
     std::fs::write(out_dir.join("fonts.json"), serde_json::to_vec(&index).unwrap()).unwrap();
-    println!("wrote {} files of {} KB", CHARS.len(), files[0].len() / 1024);
+    println!("wrote {} files of {} KB", script.chars.chars().count(), files[0].len() / 1024);
 
     // Accuracy: sketch-like versions of real glyphs, searched against all.
     let mut rng = Rng(0x9e3779b97f4a7c15);
     let mut ranks = Vec::new();
     let t = Instant::now();
     let mut queries = 0;
-    for (ei, c) in EVAL_CHARS.chars().enumerate() {
-        let file = GlyphFile::parse(&files[CHARS.find(c).unwrap()]).unwrap();
+    for (ei, c) in script.eval.chars().enumerate() {
+        let file = GlyphFile::parse(&files[char_pos(script.chars, c)]).unwrap();
         let mut char_ranks = Vec::new();
         for _ in 0..60 {
             let fi = (rng.next() * count as f32) as usize % count;

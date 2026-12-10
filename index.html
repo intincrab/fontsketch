@@ -40,6 +40,10 @@
 
     <main class="layout">
       <section class="studio" aria-label="Drawing">
+        <nav class="scripts" aria-label="Writing system">
+          <a href="./" data-script="latin">Latin</a>
+          <a href="./?script=deva" data-script="deva" lang="hi">देवनागरी</a>
+        </nav>
         <div class="letters" id="letters" role="toolbar" aria-label="Letter to draw">
           <button type="button" data-char="a">a</button><button type="button" data-char="b">b</button><button type="button" data-char="c">c</button><button type="button" data-char="d">d</button><button type="button" data-char="e">e</button><button type="button" data-char="f">f</button><button type="button" data-char="g">g</button><button type="button" data-char="h">h</button><button type="button" data-char="i">i</button><button type="button" data-char="j">j</button><button type="button" data-char="k">k</button><button type="button" data-char="l">l</button><button type="button" data-char="m">m</button>
           <button type="button" data-char="n">n</button><button type="button" data-char="o">o</button><button type="button" data-char="p">p</button><button type="button" data-char="q">q</button><button type="button" data-char="r">r</button><button type="button" data-char="s">s</button><button type="button" data-char="t">t</button><button type="button" data-char="u">u</button><button type="button" data-char="v">v</button><button type="button" data-char="w">w</button><button type="button" data-char="x">x</button><button type="button" data-char="y">y</button><button type="button" data-char="z">z</button>
@@ -82,8 +86,8 @@
 
     <footer class="foot">
       <p>
-        <span id="foot-count">About 1,700</span> Google Fonts, served by <a href="https://fontsource.org" target="_blank" rel="noopener">Fontsource</a>,
-        and <span id="foot-codeberg">30</span> open-licensed fonts from <a href="https://codeberg.org" target="_blank" rel="noopener">Codeberg</a>, served here under the SIL Open Font License.
+        <span id="foot-count">About 1,700</span> Google Fonts, served by <a href="https://fontsource.org" target="_blank" rel="noopener">Fontsource</a><span id="foot-codeberg-part">,
+        and <span id="foot-codeberg">30</span> open-licensed fonts from <a href="https://codeberg.org" target="_blank" rel="noopener">Codeberg</a>, served here under the SIL Open Font License</span>.
         Each glyph is thinned to its centre line and compared with your strokes by a Rust matcher compiled to
         WebAssembly. Nothing you draw leaves your browser.
       </p>

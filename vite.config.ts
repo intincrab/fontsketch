@@ -7,7 +7,11 @@ import { defineConfig } from 'vite';
 // cached letter file can never be paired with a newer font list.
 function dataVersion(): string {
   const hash = createHash('sha256');
-  const files = readdirSync('public/data').sort().map((f) => `public/data/${f}`);
+  // Every script's folder too (public/data/deva/…).
+  const files = readdirSync('public/data', { recursive: true, withFileTypes: true })
+    .filter((e) => e.isFile())
+    .map((e) => `${e.parentPath}/${e.name}`)
+    .sort();
   for (const file of [...files, 'public/matcher.wasm']) hash.update(file).update(readFileSync(file));
   return hash.digest('hex').slice(0, 10);
 }

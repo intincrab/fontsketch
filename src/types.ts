@@ -46,6 +46,12 @@ export interface SearchRequest {
   limit: number;
 }
 
+/** Tells the worker which script's data folder to read (`''` or `deva/`). */
+export interface InitRequest {
+  type: 'init';
+  dir: string;
+}
+
 /** Asks which character a drawing is. */
 export interface DetectRequest {
   type: 'detect';
