@@ -46,6 +46,14 @@ let groupOf: string[] = [];
  */
 function groupKey(family: string): string {
   if (family.startsWith('Playwrite ')) return 'Playwrite';
+  // One design cut for several scripts, with the same Latin letters: Anek
+  // Bangla … Anek Telugu, IBM Plex Sans JP, Playpen Sans Deva; Baloo and Hind
+  // name theirs after regions and words instead (Baloo Bhai 2, Hind Siliguri).
+  if (/^(Baloo|Hind)( |$)/.test(family)) return family.split(' ')[0];
+  family = family.replace(
+    /\s+(Bangla|Devanagari|Deva|Gujarati|Gurmukhi|Kannada|Malayalam|Odia|Tamil|Telugu|Latin|Arabic|Hebrew|Thai|JP)$/,
+    '',
+  );
   return family
     .replace(/\s+(SC|Infant|Display|Text|Caption|Subhead|Heading|Title|Unicase|Book|Plus|Basic|Pro|One|Two)\b/g, '')
     .replace(/\s+[A-Z]?\d+(pt)?$/, '')
