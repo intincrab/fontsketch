@@ -1,0 +1,326 @@
+/* Look B, "Blueline": a drafting sheet. Letters are sketched first in
+   non-photo blue, a pencil colour cameras could not see, and inked over
+   after. Here the blue is everything you sketch (the pad's guides, your
+   strokes in the comparison) and black is the set type. One grotesque,
+   square corners, results set as a specimen book: rows, not cards. */
+
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/schibsted-grotesk:vf@latest/latin-wght-normal.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/atkinson-hyperlegible-next:vf@latest/latin-wght-normal.woff2) format('woff2');
+}
+
+:root {
+  --paper: #f1f2ee;
+  --sheet: #fbfbf9;
+  --black: #101114;
+  --blueline: #6cb6e6;
+  --blue: #1b63c6;
+
+  --display: 'Schibsted Grotesk', var(--sys);
+  --text: 'Schibsted Grotesk', var(--sys);
+  --key: 'Atkinson Hyperlegible Next', var(--sys);
+
+  --ground: var(--paper);
+  --surface: #e3e5e0;
+  --raised: var(--sheet);
+  --hover: #ffffff;
+  --ink: var(--black);
+  --muted: #555a60;
+  --accent: var(--blue);
+  --accent-hover: #1552a6;
+  --accent-ink: var(--blue);
+  --on-accent: #ffffff;
+  --dot: var(--blueline);
+  --pad: var(--sheet);
+  --guide: color-mix(in oklab, var(--blueline) 32%, transparent);
+  --guide-strong: color-mix(in oklab, var(--blueline) 85%, transparent);
+  --pad-hint: #6b7178;
+  --fit-ground: var(--paper);
+  --pad-radius: 2px;
+  --key-radius: 2px;
+  --control-radius: 2px;
+  --card-radius: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0f1114;
+    --sheet: #171a1e;
+    --ground: var(--paper);
+    --surface: #20242a;
+    --raised: var(--sheet);
+    --hover: #2a2f36;
+    --ink: #eceef0;
+    --muted: #a0a7b0;
+    --accent: #5aa7ec;
+    --accent-hover: #79b9f2;
+    --accent-ink: #7dbbf3;
+    --on-accent: #0b0d10;
+    --pad: var(--sheet);
+    --guide: color-mix(in oklab, var(--blueline) 22%, transparent);
+    --guide-strong: color-mix(in oklab, var(--blueline) 60%, transparent);
+    --pad-hint: #8d949c;
+  }
+}
+
+/* ---- header ---------------------------------------------------------- */
+
+.brand {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+/* "sketch" is the underdrawing: the blue pencil, before the ink. */
+.brand em {
+  font-weight: 500;
+  color: var(--blueline);
+}
+
+.tagline {
+  font-size: 17px;
+}
+
+/* ---- pad: a drafting sheet, squared in blue -------------------------- */
+
+.pad-wrap {
+  background:
+    linear-gradient(var(--guide-strong), var(--guide-strong)) 0 30% / 100% 2px no-repeat,
+    linear-gradient(var(--guide-strong), var(--guide-strong)) 0 68% / 100% 2px no-repeat,
+    linear-gradient(90deg, var(--guide) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(var(--guide) 1px, transparent 1px) 0 0 / 32px 32px,
+    var(--pad);
+}
+
+.pad-letter {
+  font-family: var(--display);
+  font-weight: 300;
+  color: var(--blueline);
+  font-size: 52px;
+}
+
+.guess b,
+.guess button {
+  font-family: var(--key);
+  font-weight: 500;
+}
+
+.tools button,
+.more {
+  font-weight: 500;
+}
+
+/* ---- results: a specimen book ---------------------------------------- */
+
+.results-head h2 {
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.grid {
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 44px minmax(120px, 200px) minmax(0, 1fr) auto;
+  grid-template-areas:
+    'rank spec name fit'
+    'rank spec meta fit'
+    'rank spec sample fit'
+    'rank spec also fit'
+    'rank spec actions fit';
+  grid-template-rows: auto auto auto auto 1fr;
+  column-gap: 24px;
+  align-items: start;
+  padding: 18px 22px;
+}
+
+.card-top {
+  display: contents;
+}
+
+.rank {
+  grid-area: rank;
+  padding-top: 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.fit {
+  grid-area: fit;
+  width: 76px;
+  height: 76px;
+  margin: 0;
+  border-radius: 0;
+}
+
+.specimen,
+.specimen[data-len] {
+  grid-area: spec;
+  height: 112px;
+  margin: 0;
+  font-size: 96px;
+  line-height: 112px;
+}
+
+.specimen[data-len='3'] {
+  font-size: 66px;
+}
+
+.name {
+  grid-area: name;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.meta {
+  grid-area: meta;
+}
+
+.sample {
+  grid-area: sample;
+  font-size: calc(22px * var(--fit, 1));
+  -webkit-line-clamp: 1;
+  margin: 10px 0 8px;
+}
+
+.also {
+  grid-area: also;
+  margin: 0 0 8px;
+}
+
+.actions {
+  grid-area: actions;
+  align-self: end;
+  font-weight: 500;
+}
+
+.card.best {
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'rank spec fit'
+    'rank name fit'
+    'rank meta fit'
+    'rank sample fit'
+    'rank also fit'
+    'rank actions fit';
+  padding: 26px 28px 24px 22px;
+  margin-bottom: 20px;
+  background: var(--sheet);
+}
+
+/* "Best match" reads down the left edge, where the other rows carry their
+   number. */
+.card.best .rank {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  justify-self: start;
+  align-self: start;
+  padding: 0;
+  color: var(--accent-ink);
+}
+
+.card.best .specimen,
+.card.best .specimen[data-len] {
+  height: 210px;
+  font-size: 190px;
+  line-height: 210px;
+}
+
+.card.best .specimen[data-len='3'] {
+  font-size: 132px;
+}
+
+.card.best .fit {
+  width: 240px;
+  height: 240px;
+  border-radius: 0;
+}
+
+.card.best .name {
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+
+.card.best .sample {
+  font-size: calc(28px * var(--fit, 1));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:not(.best):hover {
+    background: var(--hover);
+  }
+}
+
+@media (max-width: 900px) {
+  .brand {
+    font-size: 36px;
+  }
+  .card {
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'rank spec fit'
+      'rank name name'
+      'rank meta meta'
+      'rank sample sample'
+      'rank also also'
+      'rank actions actions';
+    column-gap: 12px;
+    padding: 14px 16px;
+  }
+  .specimen,
+  .specimen[data-len] {
+    height: 80px;
+    font-size: 66px;
+    line-height: 80px;
+  }
+  .fit {
+    width: 56px;
+    height: 56px;
+  }
+  .sample {
+    font-size: calc(18px * var(--fit, 1));
+    -webkit-line-clamp: 2;
+  }
+  .card.best {
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'rank spec fit'
+      'rank name name'
+      'rank meta meta'
+      'rank sample sample'
+      'rank also also'
+      'rank actions actions';
+    padding: 18px 16px;
+  }
+  .card.best .fit {
+    width: 112px;
+    height: 112px;
+  }
+  .card.best .specimen,
+  .card.best .specimen[data-len] {
+    height: 120px;
+    font-size: 104px;
+    line-height: 120px;
+  }
+  .card.best .name {
+    font-size: 21px;
+  }
+  .card.best .sample {
+    font-size: calc(21px * var(--fit, 1));
+  }
+}

@@ -1,0 +1,138 @@
+/* Look A, "Wada 340": the site's own colours and serif, rebuilt.
+   Sanzo Wada, A Dictionary of Color Combinations, no. 340: neutral grey,
+   black, peach red, sea green. The best match turns the page's black into a
+   field: the one dark thing on a grey page. */
+
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/instrument-serif@latest/latin-400-normal.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/instrument-serif@latest/latin-400-italic.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/atkinson-hyperlegible-next:vf@latest/latin-wght-normal.woff2) format('woff2');
+}
+
+:root {
+  --grey: #b6bfc1;
+  --black: #111314;
+  --red: #f15a30;
+  --green: #00b49b;
+
+  --display: 'Instrument Serif', Georgia, serif;
+  --text: 'Atkinson Hyperlegible Next', var(--sys);
+
+  --ground: var(--grey);
+  --surface: color-mix(in oklab, var(--grey) 72%, white);
+  --raised: color-mix(in oklab, var(--grey) 45%, white);
+  --hover: color-mix(in oklab, var(--grey) 30%, white);
+  --ink: var(--black);
+  --muted: color-mix(in oklab, var(--black) 72%, var(--grey));
+  --accent: var(--black);
+  --accent-hover: color-mix(in oklab, var(--black) 85%, var(--grey));
+  --accent-ink: color-mix(in oklab, var(--red) 62%, var(--black));
+  --on-accent: var(--grey);
+  --dot: var(--green);
+  --mark: var(--red);
+  --pad: color-mix(in oklab, var(--grey) 35%, white);
+  --guide: color-mix(in oklab, var(--black) 12%, transparent);
+  --guide-strong: color-mix(in oklab, var(--black) 30%, transparent);
+  --pad-radius: 20px;
+  --key-radius: 9px;
+  --card-radius: 18px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: var(--black);
+    --surface: color-mix(in oklab, var(--black) 86%, var(--grey));
+    --raised: color-mix(in oklab, var(--black) 92%, var(--grey));
+    --hover: color-mix(in oklab, var(--black) 78%, var(--grey));
+    --ink: var(--grey);
+    --muted: color-mix(in oklab, var(--grey) 76%, var(--black));
+    --accent: var(--grey);
+    --accent-hover: color-mix(in oklab, var(--grey) 85%, white);
+    --accent-ink: color-mix(in oklab, var(--red) 70%, white);
+    --on-accent: var(--black);
+    --pad: color-mix(in oklab, var(--black) 90%, var(--grey));
+    --guide: color-mix(in oklab, var(--grey) 14%, transparent);
+    --guide-strong: color-mix(in oklab, var(--grey) 32%, transparent);
+  }
+}
+
+.brand {
+  font-size: 54px;
+  letter-spacing: -0.015em;
+}
+
+.brand em {
+  font-style: italic;
+  color: var(--accent-ink);
+}
+
+.results-head h2 {
+  font-size: 46px;
+}
+
+.guess b,
+.guess button,
+.pad-letter {
+  font-family: var(--display);
+}
+
+/* The best match: the page's black as a field, its letters in the grey,
+   the comparison on a grey square so both colours of dots read. */
+.card.best {
+  --ink: var(--grey);
+  --muted: color-mix(in oklab, var(--grey) 72%, var(--black));
+  --surface: color-mix(in oklab, var(--black) 80%, var(--grey));
+  --accent-ink: color-mix(in oklab, var(--red) 72%, white);
+  background: var(--black);
+  color: var(--grey);
+}
+
+.card.best .rank {
+  color: color-mix(in oklab, var(--red) 72%, white);
+  font-size: 14px;
+}
+
+.card.best .fit {
+  background: color-mix(in oklab, var(--black) 84%, var(--grey));
+}
+
+.card.best .fit .g {
+  fill: color-mix(in oklab, var(--green) 85%, white);
+}
+
+@media (prefers-color-scheme: dark) {
+  /* On a black page the field becomes the grey, and its letters the black. */
+  .card.best {
+    --ink: var(--black);
+    --muted: color-mix(in oklab, var(--black) 72%, var(--grey));
+    --surface: color-mix(in oklab, var(--grey) 70%, white);
+    --accent-ink: color-mix(in oklab, var(--red) 62%, var(--black));
+    background: var(--grey);
+    color: var(--black);
+  }
+  .card.best .rank {
+    color: color-mix(in oklab, var(--red) 62%, var(--black));
+  }
+  .card.best .fit {
+    background: color-mix(in oklab, var(--grey) 55%, white);
+  }
+  .card.best .fit .g {
+    fill: var(--green);
+  }
+}

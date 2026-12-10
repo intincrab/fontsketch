@@ -1,0 +1,167 @@
+/* Look C, "Lightbox": the glass table letterers trace on, lit from below
+   in a dark room. Only two things are lit: the sheet you draw on, and the
+   font that matched it. Everything else is the desk around them. Results
+   are a glyph table: square tiles, the letter alone in each. */
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/bricolage-grotesque:vf@latest/latin-wght-normal.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/atkinson-hyperlegible-next:vf@latest/latin-wght-normal.woff2) format('woff2');
+}
+
+:root {
+  color-scheme: dark;
+  --desk: #121311;
+  --lit: #f6f2e6;
+  --lamp: #f4b23e;
+
+  --display: 'Bricolage Grotesque', var(--sys);
+  --text: 'Atkinson Hyperlegible Next', var(--sys);
+
+  --ground: var(--desk);
+  --surface: #1e1f1c;
+  --raised: #1a1b18;
+  --hover: #2a2b27;
+  --ink: #ebe9e1;
+  --muted: #a5a399;
+  --accent: var(--lamp);
+  --accent-hover: #f7c260;
+  --accent-ink: var(--lamp);
+  --on-accent: #17130a;
+  --dot: #1f9e8a;
+  --pad: var(--lit);
+  --pad-ink: #15140f;
+  --pad-hint: #6d6a5f;
+  --guide: rgba(40, 34, 20, 0.11);
+  --guide-strong: rgba(40, 34, 20, 0.3);
+  --fit-ground: #24251f;
+  --pad-radius: 6px;
+  --key-radius: 6px;
+  --control-radius: 999px;
+  --card-radius: 6px;
+}
+
+.brand {
+  font-size: 44px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+
+.brand em {
+  font-weight: 300;
+}
+
+.results-head h2 {
+  font-size: 42px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.pad-letter {
+  font-weight: 300;
+  font-size: 50px;
+}
+
+.guess b,
+.guess button {
+  font-family: var(--text);
+  font-weight: 600;
+}
+
+.letters button[aria-pressed='true'],
+.scripts a[aria-current='page'],
+.seg button[aria-checked='true'] {
+  background: var(--lamp);
+  color: var(--on-accent);
+}
+
+.letters button.drawn::after {
+  background: var(--lamp);
+}
+
+/* ---- the glyph table ------------------------------------------------- */
+
+.grid {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 6px;
+}
+
+.card {
+  padding: 14px 16px 16px;
+}
+
+.card .specimen,
+.card .specimen[data-len] {
+  height: 150px;
+  margin: 4px 0 12px;
+  font-size: 118px;
+  line-height: 150px;
+  text-align: center;
+  transform-origin: center center;
+}
+
+.card .specimen[data-len='3'] {
+  font-size: 80px;
+}
+
+.sample {
+  font-size: calc(16px * var(--fit, 1));
+}
+
+/* The match is lit, like the sheet it came from. */
+.card.best {
+  --ink: #15140f;
+  --muted: #5f5c52;
+  --surface: #e6e1d1;
+  --accent-ink: #9a5a00;
+  background: var(--lit);
+  color: #15140f;
+}
+
+.card.best .specimen,
+.card.best .specimen[data-len] {
+  text-align: left;
+  transform-origin: left center;
+}
+
+.card.best .rank {
+  color: #9a5a00;
+}
+
+.card.best .fit {
+  background: #e9e4d4;
+}
+
+.card.best .fit .q {
+  fill: #e0552b;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:not(.best):hover {
+    background: var(--hover);
+  }
+}
+
+@media (max-width: 900px) {
+  .brand {
+    font-size: 38px;
+  }
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+  .card .specimen,
+  .card .specimen[data-len] {
+    height: 100px;
+    font-size: 78px;
+    line-height: 100px;
+  }
+}
