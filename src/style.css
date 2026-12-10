@@ -733,8 +733,10 @@ kbd {
 
 /* Hover only where something can hover: on a touch screen a tapped button
    otherwise keeps its hover look until the next tap elsewhere. */
+/* Each hover leaves the chosen state alone: these rules come after the state
+   rules, so a plain :hover would win and hide the chosen pill's label. */
 @media (hover: hover) and (pointer: fine) {
-  .letters button:hover {
+  .letters button:not([aria-pressed='true']):hover {
     border-color: var(--faint);
     background: var(--paper);
   }
@@ -746,10 +748,10 @@ kbd {
     border-color: var(--faint);
     background: var(--paper);
   }
-  .seg button:hover {
+  .seg button:not([aria-checked='true']):hover {
     color: var(--ink);
   }
-  .card:hover {
+  .card:not(.best):hover {
     border-color: var(--faint);
   }
   .also a:hover,
