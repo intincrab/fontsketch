@@ -109,6 +109,7 @@ export const LOOKALIKES: Record<string, LookalikeEntry> = {
     paid('Gotham', 'Gotham_(typeface)'),
     paid('Proxima Nova', '', 'https://www.marksimonson.com/fonts/view/proxima-nova'),
   ),
+  Roboto: entry('substitute', HELVETICA),
   Inter: entry('substitute', system('SF Pro', 'San_Francisco_(sans-serif_typeface)')),
   'Open Sans': entry('substitute', system('Segoe UI', 'Segoe')),
   'Nunito Sans': entry('substitute', paid('Avenir', 'Avenir_(typeface)')),
