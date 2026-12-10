@@ -410,3 +410,30 @@ html {
 .filters {
   gap: 10px 18px;
 }
+
+/* The GitHub note hangs below the mark in the panel's top band, so the
+   pitch starts lower, where the note ends, wherever a pointer can hover. */
+.gh-note {
+  top: calc(100% + 2px);
+  right: -4px;
+  translate: none;
+  height: 90px;
+}
+.gh-arrow.down {
+  display: block;
+  top: 0;
+  right: 0;
+}
+.gh-arrow.side {
+  display: none;
+}
+.gh-text {
+  top: 34px;
+  right: 66px;
+  -webkit-text-stroke-color: var(--panel);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tagline {
+    margin-top: 92px;
+  }
+}
