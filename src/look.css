@@ -322,7 +322,17 @@ html {
 
 @media (max-width: 1080px) {
   :root {
-    --panel-w: 380px;
+    --panel-w: 400px;
+  }
+  .brand {
+    font-size: 34px;
+  }
+  .tools {
+    gap: 6px;
+  }
+  .tools button {
+    padding-inline: 11px;
+    font-size: 13.5px;
   }
   .top,
   .studio,
