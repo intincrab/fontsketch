@@ -339,18 +339,20 @@ button {
 }
 
 /* Next letter is the step after drawing, so once it can be used it carries
-   the weight. Start over throws everything away: quiet, and kept apart. */
+   the weight. */
 .tools #next:not(:disabled) {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--paper);
 }
 
-.tools #reset {
-  margin-left: auto;
-  border-color: transparent;
-  background: transparent;
-  color: var(--muted);
+/* Start over throws away every letter, so a little space keeps it from
+   being hit when reaching for Clear letter. On a phone the row wraps, and
+   the gap would only indent it. */
+@media (min-width: 480px) {
+  .tools #reset {
+    margin-left: 16px;
+  }
 }
 
 .tools {
@@ -794,9 +796,6 @@ kbd {
   }
   .tools #next:not(:disabled):hover {
     background: color-mix(in oklab, var(--ink) 86%, var(--paper));
-  }
-  .tools #reset:hover {
-    color: var(--ink);
   }
   .card:not(.best):hover {
     border-color: var(--faint);
