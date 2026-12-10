@@ -25,6 +25,7 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111314'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='22' text-anchor='middle' fill='%23b6bfc1'%3Eg%3C/text%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/look.css" />
     <!-- Vercel Web Analytics: cookieless page views, served from this domain -->
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -32,6 +33,8 @@
     <script defer src="/_vercel/insights/script.js"></script>
   </head>
   <body>
+    <div class="shell">
+    <div class="panel">
     <header class="top">
       <h1 class="brand">Font<em>sketch</em></h1>
       <p class="tagline">Draw a letter the way you remember it. Find the font.</p>
@@ -56,8 +59,7 @@
       </a>
     </header>
 
-    <main class="layout">
-      <section class="studio" aria-label="Drawing">
+    <section class="studio" aria-label="Drawing">
         <div class="letters" id="letters" role="toolbar" aria-label="Letter to draw">
           <button type="button" data-char="a">a</button><button type="button" data-char="b">b</button><button type="button" data-char="c">c</button><button type="button" data-char="d">d</button><button type="button" data-char="e">e</button><button type="button" data-char="f">f</button><button type="button" data-char="g">g</button><button type="button" data-char="h">h</button><button type="button" data-char="i">i</button><button type="button" data-char="j">j</button><button type="button" data-char="k">k</button><button type="button" data-char="l">l</button><button type="button" data-char="m">m</button>
           <button type="button" data-char="n">n</button><button type="button" data-char="o">o</button><button type="button" data-char="p">p</button><button type="button" data-char="q">q</button><button type="button" data-char="r">r</button><button type="button" data-char="s">s</button><button type="button" data-char="t">t</button><button type="button" data-char="u">u</button><button type="button" data-char="v">v</button><button type="button" data-char="w">w</button><button type="button" data-char="x">x</button><button type="button" data-char="y">y</button><button type="button" data-char="z">z</button>
@@ -82,7 +84,17 @@
         <a class="peek" id="peek" href="#results-title" hidden></a>
         <p class="keys">Type a letter to name your drawing · <kbd>⌘Z</kbd> undo · <kbd>Esc</kbd> clear</p>
       </section>
+    <footer class="foot">
+      <p>
+        <span id="foot-count">About 1,700</span> Google Fonts, served by <a href="https://fontsource.org" target="_blank" rel="noopener">Fontsource</a><span id="foot-codeberg-part">,
+        and <span id="foot-codeberg">30</span> open-licensed fonts from <a href="https://codeberg.org" target="_blank" rel="noopener">Codeberg</a>, served here under the SIL Open Font License</span>.
+        Each glyph is thinned to its centre line and compared with your strokes by a Rust matcher compiled to
+        WebAssembly. Nothing you draw leaves your browser.
+      </p>
+    </footer>
+    </div>
 
+    <main class="canvas">
       <section class="results" aria-labelledby="results-title">
         <div class="results-head">
           <h2 id="results-title">Draw a letter to start</h2>
@@ -98,15 +110,8 @@
         <button type="button" class="more" id="more" hidden>Show more</button>
       </section>
     </main>
+    </div>
 
-    <footer class="foot">
-      <p>
-        <span id="foot-count">About 1,700</span> Google Fonts, served by <a href="https://fontsource.org" target="_blank" rel="noopener">Fontsource</a><span id="foot-codeberg-part">,
-        and <span id="foot-codeberg">30</span> open-licensed fonts from <a href="https://codeberg.org" target="_blank" rel="noopener">Codeberg</a>, served here under the SIL Open Font License</span>.
-        Each glyph is thinned to its centre line and compared with your strokes by a Rust matcher compiled to
-        WebAssembly. Nothing you draw leaves your browser.
-      </p>
-    </footer>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

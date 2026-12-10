@@ -1,0 +1,412 @@
+/* Look after heydamir.design: a fixed panel that holds the tool on the left,
+   the fonts on a canvas of framed screens on the right. Warm near-black and
+   warm paper, a grotesk for the words, pills you want to press. The
+   wordmark keeps Instrument Serif. */
+
+@font-face {
+  font-family: 'Mona Sans';
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/mona-sans:vf@latest/latin-wght-normal.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Host Grotesk';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/host-grotesk:vf@latest/latin-wght-normal.woff2) format('woff2');
+}
+
+:root {
+  /* the two colours every role is mixed from */
+  --grey: #ece6db;
+  --black: #151413;
+  --text: 'Mona Sans', var(--sys);
+  --head: 'Host Grotesk', var(--sys);
+  --key: var(--text);
+  --panel-w: 440px;
+
+  --ground: var(--grey);
+  --panel: color-mix(in oklab, var(--grey) 82%, white);
+  --raised: color-mix(in oklab, var(--grey) 55%, white);
+  --bezel: color-mix(in oklab, var(--grey) 86%, var(--black));
+  --bezel-edge: color-mix(in oklab, var(--grey) 74%, var(--black));
+  --hover: color-mix(in oklab, var(--grey) 35%, white);
+  --surface: color-mix(in oklab, var(--grey) 88%, var(--black));
+  --muted: color-mix(in oklab, var(--black) 62%, var(--grey));
+  --pad: color-mix(in oklab, var(--grey) 30%, white);
+  --divider: color-mix(in oklab, var(--black) 9%, transparent);
+  /* a pill: lit from above, resting on the page */
+  --pill: color-mix(in oklab, var(--grey) 60%, white);
+  --pill-shade:
+    inset 0 1px 0 rgb(255 255 255 / 0.85),
+    inset 0 -1px 0 rgb(0 0 0 / 0.06),
+    0 0 0 1px rgb(0 0 0 / 0.07),
+    0 1px 2px rgb(0 0 0 / 0.08);
+  --go-shade:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    inset 0 -2px 0 rgb(0 0 0 / 0.35),
+    0 0 0 1px rgb(0 0 0 / 0.5),
+    0 6px 18px -6px rgb(241 90 48 / 0.55);
+  --card-radius: 22px;
+  --pad-radius: 24px;
+  --key-radius: 10px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: var(--black);
+    --panel: color-mix(in oklab, var(--black) 94%, var(--grey));
+    --raised: color-mix(in oklab, var(--black) 90%, var(--grey));
+    --bezel: color-mix(in oklab, var(--black) 84%, var(--grey));
+    --bezel-edge: color-mix(in oklab, var(--black) 76%, var(--grey));
+    --hover: color-mix(in oklab, var(--black) 80%, var(--grey));
+    --surface: color-mix(in oklab, var(--black) 82%, var(--grey));
+    --muted: color-mix(in oklab, var(--grey) 64%, var(--black));
+    --pad: color-mix(in oklab, var(--black) 92%, var(--grey));
+    --divider: color-mix(in oklab, var(--grey) 9%, transparent);
+    --pill: color-mix(in oklab, var(--black) 82%, var(--grey));
+    --pill-shade:
+      inset 0 1px 0 rgb(255 255 255 / 0.09),
+      inset 0 -1px 0 rgb(0 0 0 / 0.4),
+      0 0 0 1px rgb(0 0 0 / 0.55),
+      0 2px 6px rgb(0 0 0 / 0.35);
+    --go-shade:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      inset 0 -2px 0 rgb(170 120 80 / 0.35),
+      0 0 0 1px rgb(255 240 220 / 0.25),
+      0 0 22px -2px rgb(247 200 150 / 0.45);
+  }
+}
+
+html {
+  font-size: 16px;
+  letter-spacing: 0.01em;
+}
+
+/* ---- the frame: panel left, canvas right ----------------------------- */
+
+.shell {
+  display: grid;
+  grid-template-columns: var(--panel-w) minmax(0, 1fr);
+  min-height: 100svh;
+}
+
+.panel {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow-y: auto;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  box-shadow: 1px 0 0 var(--divider);
+}
+
+.canvas {
+  min-width: 0;
+  padding: 28px 36px 72px;
+}
+
+/* ---- panel: who, what, then the pad ---------------------------------- */
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'brand scripts gh'
+    'tagline tagline tagline'
+    'status status status';
+  align-items: center;
+  column-gap: 12px;
+  max-width: none;
+  margin: 0;
+  padding: 24px 32px 0;
+}
+.brand {
+  grid-area: brand;
+  font-size: 40px;
+  line-height: 1;
+}
+.scripts {
+  grid-area: scripts;
+}
+.gh {
+  grid-area: gh;
+  align-self: center;
+  translate: none;
+}
+.tagline {
+  grid-area: tagline;
+  margin: 28px 0 0;
+  font-family: var(--head);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.status {
+  grid-area: status;
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.studio {
+  position: static;
+  padding: 20px 32px 0;
+  gap: 12px;
+}
+
+.foot {
+  margin: auto 0 0;
+  max-width: none;
+  padding: 20px 32px 24px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.foot p {
+  line-height: 1.5;
+}
+
+/* ---- the pad: a screen in a bezel ------------------------------------ */
+
+.pad-wrap {
+  box-shadow:
+    0 0 0 6px var(--bezel),
+    0 0 0 7px var(--bezel-edge);
+  margin: 7px;
+}
+
+/* ---- pills ----------------------------------------------------------- */
+
+.tools {
+  gap: 8px;
+  margin-top: 6px;
+}
+.tools button,
+.more,
+.seg button,
+.scripts a {
+  border: 0;
+  border-radius: 999px;
+  background: var(--pill);
+  box-shadow: var(--pill-shade);
+  font-weight: 560;
+}
+.tools {
+  flex-wrap: nowrap;
+}
+.tools button {
+  padding: 8px 13px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.tools button:disabled {
+  box-shadow: 0 0 0 1px var(--divider);
+  background: transparent;
+}
+.tools #next:not(:disabled) {
+  background: var(--black);
+  color: var(--grey);
+  box-shadow: var(--go-shade);
+}
+@media (prefers-color-scheme: dark) {
+  .tools #next:not(:disabled) {
+    background: var(--grey);
+    color: var(--black);
+  }
+}
+
+.letters {
+  gap: 5px;
+}
+.letters button {
+  border: 0;
+  border-radius: var(--key-radius);
+  background: var(--pill);
+  box-shadow: var(--pill-shade);
+  font-weight: 500;
+}
+.letters button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--ground);
+  box-shadow: none;
+}
+
+.keys {
+  font-size: 12.5px;
+}
+
+/* ---- canvas: the results --------------------------------------------- */
+
+.results-head {
+  padding: 4px 0 20px;
+}
+.results-head h2 {
+  font-family: var(--head);
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.results-head p {
+  font-size: 14px;
+}
+.seg {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.seg button {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.seg button[aria-checked='true'] {
+  background: var(--ink);
+  color: var(--ground);
+  box-shadow: none;
+}
+.seg.hide button {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* every font on its own screen, in a bezel */
+.grid {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 26px;
+  padding: 7px;
+}
+.card {
+  background: var(--raised);
+  box-shadow:
+    0 0 0 7px var(--bezel),
+    0 0 0 8px var(--bezel-edge),
+    0 14px 30px -18px rgb(0 0 0 / 0.35);
+  padding: 18px 20px 16px;
+}
+.card .name {
+  font-family: var(--head);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+.card.best {
+  box-shadow:
+    0 0 0 7px var(--bezel),
+    0 0 0 8px var(--bezel-edge),
+    0 24px 60px -24px rgb(241 90 48 / 0.45);
+  padding: 28px;
+}
+@media (prefers-color-scheme: dark) {
+  .card {
+    box-shadow:
+      0 0 0 7px var(--bezel),
+      0 0 0 8px var(--bezel-edge),
+      0 18px 40px -20px rgb(0 0 0 / 0.8);
+  }
+  .card.best {
+    box-shadow:
+      0 0 0 7px var(--bezel),
+      0 0 0 8px var(--bezel-edge),
+      0 0 70px -10px rgb(247 200 150 / 0.28);
+  }
+}
+.card.best .name {
+  font-size: 22px;
+}
+
+/* ---- narrower: the panel becomes the top of the page ----------------- */
+
+@media (max-width: 1080px) {
+  :root {
+    --panel-w: 380px;
+  }
+  .top,
+  .studio,
+  .foot {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .canvas {
+    padding: 24px 24px 64px;
+  }
+}
+
+@media (max-width: 900px) {
+  /* one column: panel, results, then the panel's footer last */
+  .shell {
+    display: flex;
+    flex-direction: column;
+  }
+  .panel {
+    display: contents;
+  }
+  .top,
+  .studio {
+    background: var(--panel);
+  }
+  .studio {
+    padding-bottom: 24px;
+  }
+  .canvas {
+    order: 2;
+  }
+  .foot {
+    order: 3;
+    margin: 0;
+  }
+  .canvas {
+    padding: 24px 20px 48px;
+  }
+}
+
+@media (max-width: 600px) {
+  .top {
+    padding: 18px 20px 0;
+  }
+  .brand {
+    font-size: 34px;
+  }
+  .tagline {
+    font-size: 24px;
+    margin-top: 18px;
+  }
+  .studio,
+  .foot {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .canvas {
+    padding: 20px 16px 40px;
+  }
+  .grid {
+    gap: 20px;
+  }
+}
+
+@media (max-width: 400px) {
+  .tools {
+    gap: 5px;
+  }
+  .tools button {
+    padding-inline: 9px;
+    font-size: 13.5px;
+  }
+  .tools #reset {
+    margin-left: 0;
+  }
+}
+
+/* each filter is its own pill, so the group needs no tray */
+.seg {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  gap: 6px;
+}
+.filters {
+  gap: 10px 18px;
+}
