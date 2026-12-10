@@ -194,7 +194,7 @@ button {
   transition: opacity 140ms ease;
 }
 
-.gh svg {
+.gh > svg {
   width: 24px;
   height: 24px;
 }
@@ -202,6 +202,116 @@ button {
 @media (hover: hover) {
   .gh:hover {
     opacity: 0.65;
+  }
+}
+
+/* Hovering the mark draws a red-pen note to it, like a margin scribble:
+   the line draws itself, then the head, then the words. */
+@font-face {
+  font-family: 'Caveat';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/caveat:vf@latest/latin-wght-normal.woff2) format('woff2');
+}
+
+.gh {
+  position: relative;
+}
+
+.gh-note {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: -4px;
+  width: 300px;
+  height: 90px;
+  pointer-events: none;
+  color: var(--accent-ink);
+  z-index: 5;
+}
+
+.gh-arrow {
+  position: absolute;
+  overflow: visible;
+}
+
+.gh-arrow.down {
+  top: 0;
+  right: 0;
+}
+
+.gh-arrow.side {
+  display: none;
+}
+
+.gh-arrow path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+/* A halo in the page colour keeps the scribble readable over whatever text
+   sits under it. */
+.gh-text {
+  position: absolute;
+  top: 34px;
+  right: 66px;
+  white-space: nowrap;
+  font-family: 'Caveat', var(--display);
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1;
+  text-align: right;
+  rotate: -4deg;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 7px var(--ground);
+  opacity: 0;
+  translate: 0 4px;
+}
+
+.gh-text small {
+  display: block;
+  margin-top: 2px;
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+@media (hover: hover) {
+  .gh:hover .gh-line {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 520ms cubic-bezier(0.55, 0, 0.45, 1);
+  }
+  .gh:hover .gh-head {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 160ms ease-out 480ms;
+  }
+  .gh:hover .gh-text {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 220ms ease 120ms,
+      translate 320ms var(--ease-out) 120ms;
+  }
+}
+
+.gh:focus-visible .gh-arrow path {
+  stroke-dashoffset: 0;
+}
+
+.gh:focus-visible .gh-text {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gh .gh-arrow path,
+  .gh .gh-text {
+    transition: none !important;
   }
 }
 
@@ -869,6 +979,24 @@ kbd {
     grid-area: gh;
     justify-self: end;
     margin-left: 0;
+  }
+  .gh-note {
+    top: 50%;
+    right: calc(100% + 4px);
+    translate: 0 -50%;
+    height: 60px;
+  }
+  .gh-arrow.down {
+    display: none;
+  }
+  .gh-arrow.side {
+    display: block;
+    top: 4px;
+    right: 0;
+  }
+  .gh-text {
+    top: 4px;
+    right: 76px;
   }
 }
 
