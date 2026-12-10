@@ -26,6 +26,10 @@
   reorders to the fonts that fit both.
 - **Italics too.** Switch the filter from Upright to Italic (or Both) to search the
   346 italic styles.
+- **Paid fonts, by name.** Fontsketch only searches Google Fonts, but when a result is
+  a known stand-in for a paid or system font (Jost for Futura, Montserrat for Gotham,
+  Arimo for Arial), its card says so. The list is in `src/lookalikes.ts`; only the names
+  are used, never the paid fonts themselves.
 - **Take it with you.** Filter by style and weight, open any result on Google Fonts,
   or copy its CSS.
 - **Private.** Matching runs in your browser. Nothing you draw is sent anywhere.

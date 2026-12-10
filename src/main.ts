@@ -1,3 +1,4 @@
+import { lookalikesFor } from './lookalikes';
 import { Pad, packStrokes, type Stroke } from './pad';
 import type { Category, DetectRequest, FontIndex, FontInfo, FontStyle, Match, SearchRequest, WeightBucket, WorkerMessage } from './types';
 
@@ -267,6 +268,10 @@ function makeCard(font: number): HTMLLIElement {
   sample.style.fontStyle = f.style;
   sample.textContent = SAMPLE;
 
+  const also = document.createElement('p');
+  also.className = 'also';
+  also.hidden = true;
+
   const actions = document.createElement('div');
   actions.className = 'actions';
   const link = document.createElement('a');
@@ -294,11 +299,34 @@ function makeCard(font: number): HTMLLIElement {
   });
   actions.append(link, copy);
 
-  li.append(top, specimen, name, meta, sample, actions);
+  li.append(top, specimen, name, meta, sample, also, actions);
   cardFonts.set(li, f);
   if (fontObserver) fontObserver.observe(li);
   else showFont(li, f);
   return li;
+}
+
+/** "Also close to Futura (paid)": the fonts Fontsketch can't search that this one stands in for. */
+function showLookalikes(el: HTMLElement, families: string[]) {
+  const list = lookalikesFor(families);
+  const key = list.map((l) => l.name).join('|');
+  if (el.dataset.key === key) return;
+  el.dataset.key = key;
+  el.hidden = list.length === 0;
+  const parts: (string | Node)[] = ['Also close to '];
+  list.forEach((l, i) => {
+    if (i) parts.push(i === list.length - 1 ? ' and ' : ', ');
+    const a = document.createElement('a');
+    a.href = l.url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = l.name;
+    a.title = l.kind === 'paid' ? `${l.name} is sold by its foundry` : `${l.name} comes with Windows or macOS`;
+    const item = document.createElement('span');
+    item.append(a, ` (${l.kind === 'paid' ? 'paid' : 'system font'})`);
+    parts.push(item);
+  });
+  el.replaceChildren(...parts);
 }
 
 /** Where each card on screen is now, so a re-sort can glide from there. */
@@ -369,6 +397,7 @@ function showResults(matches: Match[], total: number, complete: boolean, query: 
       similar.textContent = `+${m.similar.length} similar`;
       similar.title = m.similar.join(', ');
     }
+    showLookalikes(li.querySelector<HTMLElement>('.also')!, [fonts[m.font].family, ...m.similar.map((n) => n.replace(/ Italic$/, ''))]);
     li.querySelector('.fit')?.remove();
     if (m.glyph && query) {
       const svg = overlay(m.glyph, query);
