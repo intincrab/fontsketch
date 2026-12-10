@@ -112,7 +112,7 @@ npm run build         # static site in dist/ (~20 MB, mostly glyph data)
 To rebuild the data and the matcher from the fonts:
 
 ```sh
-npm run fonts         # download the fonts into fonts-cache/ (~125 MB, gitignored)
+npm run fonts         # download the fonts into fonts-cache/ (~145 MB, gitignored)
 npm run data          # build public/data and print the accuracy report (~30 s)
 npm run wasm          # build public/matcher.wasm
 npm run test:rust
@@ -163,6 +163,14 @@ packages/fontsketch-match-data  the glyph data, packed for npm
 - **Type** is [Instrument Serif](https://fonts.google.com/specimen/Instrument+Serif)
   and [IBM Plex Mono](https://fonts.google.com/specimen/IBM+Plex+Mono).
 - **Strokes** are drawn with [perfect-freehand](https://github.com/steveruiz/perfect-freehand).
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md)
+covers setting up, where things are, the checks to run and the rules (drawings
+never leave the browser). Everyone taking part follows the
+[Code of Conduct](CODE_OF_CONDUCT.md), and security problems are reported
+privately, as [SECURITY.md](SECURITY.md) describes.
 
 ## License
 

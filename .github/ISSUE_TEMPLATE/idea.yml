@@ -1,0 +1,33 @@
+name: Idea or font request
+description: A feature, a change to matching, or fonts you'd like Fontsketch to search.
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of idea
+      options:
+        - A feature or a change to the page
+        - Better matching or recognition
+        - More fonts or another free font library
+        - The npm package
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What you'd like, and what you'd use it for. For fonts, name the library and its licence; only free fonts can be added.
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What you do today
+      description: How you work around it now, if you do.
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to send a pull request for this (see CONTRIBUTING.md)
