@@ -125,7 +125,7 @@ function onGuesses(id: number, guesses: { char: string }[]) {
   // A letter already drawn separately is not offered again.
   const free = guesses.map((g) => g.char).filter((c) => c === active || !(letters.get(c)?.strokes.length ?? 0));
   if (!free.length) return;
-  moveDrawing(free[0]);
+  moveDrawing(free[0], true);
   showGuess(free.slice(1, 4));
   search();
 }
@@ -357,6 +357,9 @@ function showLookalikes(el: HTMLElement, families: string[]) {
   el.replaceChildren(...parts);
 }
 
+/** The page's ease-out (--ease-out in style.css), for motion run from script. */
+const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
+
 /** Where each card on screen is now, so a re-sort can glide from there. */
 function measure(): Map<HTMLElement, DOMRect> {
   const rects = new Map<HTMLElement, DOMRect>();
@@ -367,7 +370,7 @@ function measure(): Map<HTMLElement, DOMRect> {
 
 function glide(before: Map<HTMLElement, DOMRect>, items: HTMLElement[]) {
   if (reduceMotion.matches) return;
-  const duration = pad.drawing ? 180 : 320;
+  const duration = pad.drawing ? 180 : 250;
   const bottom = innerHeight + 200;
   let entering = 0;
   for (const li of items) {
@@ -386,7 +389,7 @@ function glide(before: Map<HTMLElement, DOMRect>, items: HTMLElement[]) {
           { transformOrigin: 'top left', transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${was.height / now.height})` },
           { transformOrigin: 'top left', transform: 'none' },
         ],
-        { duration, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+        { duration, easing: EASE_OUT },
       );
     } else {
       anim = li.animate(
@@ -394,7 +397,7 @@ function glide(before: Map<HTMLElement, DOMRect>, items: HTMLElement[]) {
           { opacity: 0, transform: 'translateY(14px)' },
           { opacity: 1, transform: 'none' },
         ],
-        { duration: 360, delay: Math.min(entering++, 12) * 35, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'backwards' },
+        { duration: 250, delay: Math.min(entering++, 10) * 30, easing: EASE_OUT, fill: 'backwards' },
       );
     }
     anim.id = 'glide';
@@ -460,25 +463,29 @@ function showResults(matches: Match[], total: number, complete: boolean, query: 
 
 // ---- letters, tools, filters ----------------------------------------------
 
-function setActive(char: string) {
+/** `announce` animates the pad's letter, for a change the visitor did not
+    make themselves (the page recognised the drawing). */
+function setActive(char: string, announce = false) {
   if (char !== active) {
     const padLetter = $('pad-letter');
     padLetter.textContent = char;
     padLetter.classList.remove('swap');
-    void padLetter.offsetWidth; // restart the animation
-    padLetter.classList.add('swap');
+    if (announce) {
+      void padLetter.offsetWidth; // restart the animation
+      padLetter.classList.add('swap');
+    }
   }
   active = char;
   syncLetterUi();
 }
 
 /** Files the drawing on the pad under another letter. */
-function moveDrawing(to: string) {
+function moveDrawing(to: string, announce = false) {
   if (to === active) return;
   const l = letters.get(active);
   letters.delete(active);
   if (l) letters.set(to, { strokes: l.strokes, version: ++versionSeq });
-  setActive(to);
+  setActive(to, announce);
 }
 
 function showGuess(alternatives: string[]) {
