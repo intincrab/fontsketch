@@ -31,7 +31,7 @@ for (const [category, n] of Object.entries(PER_CATEGORY)) {
   let taken = 0;
   for (const f of byPopularity) {
     if (taken === n) break;
-    if (f.category !== category || seen.has(groupKey(f.family))) continue;
+    if (f.style === 'italic' || f.category !== category || seen.has(groupKey(f.family))) continue;
     seen.add(groupKey(f.family));
     picked.push(f.i);
     taken++;

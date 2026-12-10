@@ -24,6 +24,8 @@
   recognises the letter and offers three one-tap corrections in case it guessed wrong.
 - **Narrow it down.** Draw a second letter (a `g`, then an `R`) and the list
   reorders to the fonts that fit both.
+- **Italics too.** Switch the filter from Upright to Italic (or Both) to search the
+  346 italic styles.
 - **Take it with you.** Filter by style and weight, open any result on Google Fonts,
   or copy its CSS.
 - **Private.** Matching runs in your browser. Nothing you draw is sent anywhere.
@@ -40,15 +42,16 @@ closer the dots sit, the smaller the distance and the higher the font ranks. The
 figure is real output for the `g` in the demo above: David Libre is the closest of
 all 1,676, and Montserrat's one-storey `g` comes 1,444th.
 
-1. **Fonts.** `scripts/fetch-fonts.mjs` downloads one upright Latin TTF per Google
-   Fonts family (the weight closest to 400) from Fontsource, with popularity from
+1. **Fonts.** `scripts/fetch-fonts.mjs` downloads one Latin TTF per Google Fonts
+   family (the weight closest to 400) from Fontsource, plus its italic where it has one, with popularity from
    Google Fonts' metadata. Icon, barcode and redaction fonts and the Noto script
    families are skipped.
 2. **Centre lines (Rust, `rust/prep`).** Each of `a–z A–Z 0–9 &` is rendered at
    128 px, thinned to a one-pixel line (Zhang–Suen), cleaned of the short spurs
    thinning leaves at corners, and sampled to 96 evenly spread points. Exact
-   duplicate families are dropped, leaving 1,676. The output is one file per
-   character in `public/data` (about 315 KB each) plus `fonts.json`.
+   duplicate families are dropped, leaving 1,676 upright fonts and 346 italics. The
+   output is one file per character in `public/data` (about 380 KB each) plus
+   `fonts.json`.
 3. **Matching (Rust → WebAssembly, `rust/wasm`, 37 KB).** Your strokes are
    resampled to 96 points, normalised the same way, and scored against every font
    by symmetric chamfer distance, trying three horizontal stretches. It runs in a

@@ -53,6 +53,8 @@ function groupKey(family: string): string {
 }
 let popularityBias: Float32Array;
 
+const fontName = (f: FontIndex['fonts'][number]) => (f.style === 'italic' ? `${f.family} Italic` : f.family);
+
 const ready = (async () => {
   const [module, idx, refBytes] = await Promise.all([
     WebAssembly.instantiateStreaming(fetch(`${base}matcher.wasm?v=${__DATA_VERSION__}`)),
@@ -70,7 +72,8 @@ const ready = (async () => {
   queryOutPtr = wasm.alloc_bytes(points * 2 * 4);
 
   // Light / regular / bold are the thirds of the stroke-thickness range.
-  const strokes = index.fonts.map((f) => f.stroke).sort((a, b) => a - b);
+  // Measured on the upright fonts, so adding italics leaves the buckets as they were.
+  const strokes = index.fonts.filter((f) => f.style !== 'italic').map((f) => f.stroke).sort((a, b) => a - b);
   const q1 = strokes[Math.floor(strokes.length / 3)];
   const q2 = strokes[Math.floor((2 * strokes.length) / 3)];
   groupOf = index.fonts.map((f) => groupKey(f.family));
@@ -164,6 +167,7 @@ async function search(req: SearchRequest) {
     const f = index.fonts[i];
     if (req.category !== 'all' && f.category !== (req.category as Category)) continue;
     if (req.weight !== 'all' && weightBucket[i] !== req.weight) continue;
+    if (req.style !== 'all' && f.style !== req.style) continue;
     combined[i] = scored.length ? (combined[i] / scored.length) * popularityBias[i] : popularityBias[i];
     order.push(i);
   }
@@ -179,7 +183,7 @@ async function search(req: SearchRequest) {
     const font = order[next];
     const leader = byGroup.get(groupOf[font]);
     if (leader) {
-      leader.similar.push(index.fonts[font].family);
+      leader.similar.push(fontName(index.fonts[font]));
       continue;
     }
     if (matches.length === req.limit) break;

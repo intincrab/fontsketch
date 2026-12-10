@@ -1,5 +1,6 @@
 export type Category = 'sans-serif' | 'serif' | 'display' | 'handwriting' | 'monospace';
 export type WeightBucket = 'light' | 'regular' | 'bold';
+export type FontStyle = 'normal' | 'italic';
 
 export interface FontInfo {
   id: string;
@@ -7,6 +8,8 @@ export interface FontInfo {
   category: Category;
   /** The weight the glyph data was built from (and that results load). */
   weight: number;
+  /** Upright or italic; a family with both has an entry for each. */
+  style: FontStyle;
   /** Google Fonts popularity rank (1 = most used). */
   popularity: number;
   /** Stroke thickness relative to letter size. */
@@ -35,6 +38,7 @@ export interface SearchRequest {
   focus: string;
   category: Category | 'all';
   weight: WeightBucket | 'all';
+  style: FontStyle | 'all';
   limit: number;
 }
 

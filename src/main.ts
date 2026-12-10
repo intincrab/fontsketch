@@ -1,5 +1,5 @@
 import { Pad, packStrokes, type Stroke } from './pad';
-import type { Category, DetectRequest, FontIndex, FontInfo, Match, SearchRequest, WeightBucket, WorkerMessage } from './types';
+import type { Category, DetectRequest, FontIndex, FontInfo, FontStyle, Match, SearchRequest, WeightBucket, WorkerMessage } from './types';
 
 const PAGE = 48;
 const CATEGORIES: [Category | 'all', string][] = [
@@ -15,6 +15,11 @@ const WEIGHTS: [WeightBucket | 'all', string][] = [
   ['light', 'Light'],
   ['regular', 'Regular'],
   ['bold', 'Bold'],
+];
+const STYLES: [FontStyle | 'all', string][] = [
+  ['normal', 'Upright'],
+  ['italic', 'Italic'],
+  ['all', 'Both'],
 ];
 const CATEGORY_LABEL: Record<Category, string> = {
   'sans-serif': 'Sans serif',
@@ -54,6 +59,7 @@ let detectId = 0;
 let detectFor: { key: string; version: number } | null = null;
 let category: Category | 'all' = 'all';
 let weight: WeightBucket | 'all' = 'all';
+let style: FontStyle | 'all' = 'normal';
 let limit = PAGE;
 let requestId = 0;
 let lastShown = 0;
@@ -98,6 +104,7 @@ function search() {
     focus: active,
     category,
     weight,
+    style,
     limit,
   };
   worker.postMessage(req);
@@ -126,7 +133,8 @@ worker.onmessage = (e: MessageEvent<WorkerMessage>) => {
   const msg = e.data;
   if (msg.type === 'ready') {
     index = msg.index;
-    const count = `${index.fonts.length.toLocaleString()}`;
+    // Families, not files: an italic is a style of a family already counted.
+    const count = `${index.fonts.filter((f) => f.style !== 'italic').length.toLocaleString()}`;
     $('status').textContent = `${count} Google Fonts`;
     $('foot-count').textContent = count;
     search();
@@ -146,19 +154,24 @@ worker.onmessage = (e: MessageEvent<WorkerMessage>) => {
 const cards = new Map<number, HTMLLIElement>();
 const fontLoads = new Map<string, Promise<void>>();
 
+/** The page's name for a font file: upright and italic load as separate faces. */
+const faceKey = (f: FontInfo) => (f.style === 'italic' ? `${f.id}-italic` : f.id);
+const fontName = (f: FontInfo) => (f.style === 'italic' ? `${f.family} Italic` : f.family);
+
 function loadFont(f: FontInfo): Promise<void> {
-  let p = fontLoads.get(f.id);
+  const key = faceKey(f);
+  let p = fontLoads.get(key);
   if (!p) {
     const face = new FontFace(
-      `fs-${f.id}`,
-      `url(https://cdn.jsdelivr.net/fontsource/fonts/${f.id}@latest/latin-${f.weight}-normal.woff2) format("woff2")`,
-      { weight: String(f.weight), display: 'swap' },
+      `fs-${key}`,
+      `url(https://cdn.jsdelivr.net/fontsource/fonts/${f.id}@latest/latin-${f.weight}-${f.style}.woff2) format("woff2")`,
+      { weight: String(f.weight), style: f.style, display: 'swap' },
     );
     p = face.load().then((loaded) => {
       document.fonts.add(loaded);
     });
-    p.catch(() => fontLoads.delete(f.id));
-    fontLoads.set(f.id, p);
+    p.catch(() => fontLoads.delete(key));
+    fontLoads.set(key, p);
   }
   return p;
 }
@@ -212,9 +225,11 @@ function overlay(glyph: number[] | null, query: number[] | null): SVGSVGElement 
 
 function cssSnippet(f: FontInfo): string {
   const fam = f.family.replace(/ /g, '+');
+  const axes = f.style === 'italic' ? `ital,wght@1,${f.weight}` : `wght@${f.weight}`;
   return (
-    `@import url('https://fonts.googleapis.com/css2?family=${fam}:wght@${f.weight}&display=swap');\n` +
-    `font-family: '${f.family}', ${CSS_FALLBACK[f.category]};`
+    `@import url('https://fonts.googleapis.com/css2?family=${fam}:${axes}&display=swap');\n` +
+    `font-family: '${f.family}', ${CSS_FALLBACK[f.category]};` +
+    (f.style === 'italic' ? '\nfont-style: italic;' : '')
   );
 }
 
@@ -231,11 +246,12 @@ function makeCard(font: number): HTMLLIElement {
 
   const specimen = document.createElement('div');
   specimen.className = 'specimen';
-  specimen.style.fontFamily = `"fs-${f.id}", ${CSS_FALLBACK[f.category]}`;
+  specimen.style.fontFamily = `"fs-${faceKey(f)}", ${CSS_FALLBACK[f.category]}`;
+  specimen.style.fontStyle = f.style;
 
   const name = document.createElement('h3');
   name.className = 'name';
-  name.textContent = f.family;
+  name.textContent = fontName(f);
 
   const meta = document.createElement('p');
   meta.className = 'meta';
@@ -248,6 +264,7 @@ function makeCard(font: number): HTMLLIElement {
   const sample = document.createElement('p');
   sample.className = 'sample';
   sample.style.fontFamily = specimen.style.fontFamily;
+  sample.style.fontStyle = f.style;
   sample.textContent = SAMPLE;
 
   const actions = document.createElement('div');
@@ -257,11 +274,11 @@ function makeCard(font: number): HTMLLIElement {
   link.target = '_blank';
   link.rel = 'noopener';
   link.textContent = 'Google Fonts ↗';
-  link.setAttribute('aria-label', `${f.family} on Google Fonts`);
+  link.setAttribute('aria-label', `${fontName(f)} on Google Fonts`);
   const copy = document.createElement('button');
   copy.type = 'button';
   copy.textContent = 'Copy CSS';
-  copy.setAttribute('aria-label', `Copy CSS for ${f.family}`);
+  copy.setAttribute('aria-label', `Copy CSS for ${fontName(f)}`);
   copy.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(cssSnippet(f));
@@ -567,3 +584,4 @@ wireLetters();
 setActive('');
 buildSeg('category', CATEGORIES, () => category, (v) => (category = v));
 buildSeg('weight', WEIGHTS, () => weight, (v) => (weight = v));
+buildSeg('style', STYLES, () => style, (v) => (style = v));

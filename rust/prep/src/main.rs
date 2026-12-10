@@ -30,8 +30,15 @@ struct ManifestEntry {
     family: String,
     category: String,
     weight: u32,
+    /// "normal" or "italic"; manifests from before italics have none.
+    #[serde(default = "upright")]
+    style: String,
     popularity: u32,
     file: String,
+}
+
+fn upright() -> String {
+    "normal".to_string()
 }
 
 #[derive(Serialize)]
@@ -40,6 +47,7 @@ struct FontOut {
     family: String,
     category: String,
     weight: u32,
+    style: String,
     popularity: u32,
     /// Stroke thickness relative to letter size (from "n", else "o"/"H").
     stroke: f32,
@@ -376,6 +384,7 @@ fn main() {
                 family: m.family.clone(),
                 category: m.category.clone(),
                 weight: m.weight,
+                style: m.style.clone(),
                 popularity: m.popularity,
                 stroke: (r.stroke * 1000.0).round() / 1000.0,
             })

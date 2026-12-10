@@ -1,5 +1,6 @@
-// Downloads one Latin TTF (the weight closest to 400, upright) per Google
-// Fonts family into fonts-cache/, plus a manifest the Rust preprocessor reads.
+// Downloads one Latin TTF (the weight closest to 400) per Google Fonts family
+// into fonts-cache/, upright and, where the family has one, italic, plus a
+// manifest the Rust preprocessor reads.
 // Sources: the Fontsource API (file list and CDN) and Google Fonts metadata
 // (popularity rank and primary script).
 import { mkdir, writeFile, access } from 'node:fs/promises';
@@ -59,36 +60,42 @@ async function main() {
     while (queue.length) {
       const f = queue.shift();
       const weight = nearest400(f.weights);
-      const file = `${f.id}.ttf`;
-      const dest = join(OUT, file);
-      try {
-        if (!(await exists(dest))) {
-          const url = `https://cdn.jsdelivr.net/fontsource/fonts/${f.id}@latest/latin-${weight}-normal.ttf`;
-          const res = await fetch(url);
-          if (!res.ok) throw new Error(`${res.status}`);
-          await writeFile(dest, Buffer.from(await res.arrayBuffer()));
+      const styles = f.styles.includes('italic') ? ['normal', 'italic'] : ['normal'];
+      for (const style of styles) {
+        const file = style === 'normal' ? `${f.id}.ttf` : `${f.id}-italic.ttf`;
+        const dest = join(OUT, file);
+        try {
+          if (!(await exists(dest))) {
+            const url = `https://cdn.jsdelivr.net/fontsource/fonts/${f.id}@latest/latin-${weight}-${style}.ttf`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error(`${res.status}`);
+            await writeFile(dest, Buffer.from(await res.arrayBuffer()));
+          }
+          const g = byFamily.get(f.family);
+          manifest.push({
+            id: f.id,
+            family: f.family,
+            category: f.category,
+            weight,
+            style,
+            popularity: g?.popularity ?? 9999,
+            file,
+          });
+        } catch (e) {
+          failed++;
+          console.warn(`skip ${f.id} ${style}: ${e.message}`);
         }
-        const g = byFamily.get(f.family);
-        manifest.push({
-          id: f.id,
-          family: f.family,
-          category: f.category,
-          weight,
-          popularity: g?.popularity ?? 9999,
-          file,
-        });
-      } catch (e) {
-        failed++;
-        console.warn(`skip ${f.id}: ${e.message}`);
       }
       done++;
       if (done % 200 === 0) console.log(`${done}/${picked.length}`);
     }
   }
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));
-  manifest.sort((a, b) => a.popularity - b.popularity || a.id.localeCompare(b.id));
+  // Upright before italic within a family, so the upright one leads its group.
+  manifest.sort((a, b) => a.popularity - b.popularity || a.id.localeCompare(b.id) || (a.style === 'italic') - (b.style === 'italic'));
   await writeFile(join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 1));
-  console.log(`families: ${manifest.length} (failed ${failed})`);
+  const italics = manifest.filter((m) => m.style === 'italic').length;
+  console.log(`fonts: ${manifest.length} (${italics} italic, failed ${failed})`);
 }
 
 main().catch((e) => {
